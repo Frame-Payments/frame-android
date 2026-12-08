@@ -125,12 +125,15 @@ object PaymentMethodRequests {
     /**
      * Request body for creating an ACH payment method by connecting a bank account via Plaid.
      *
+     * @deprecated Prefer [com.framepayments.framesdk.banklinks.BankLinkRequests.CreateBankLinkRequest]
+     *   after a Quiltt session. Kept for Quiltt flag-off fallback.
      * @property account Identifier of the merchant account to associate with this payment method.
      * @property publicToken Short-lived public token obtained from the Plaid Link flow.
      * @property accountId Plaid account identifier selected by the customer during the Link flow.
      * @property institutionName Human-readable name of the financial institution, if available.
      * @property subtype Plaid account subtype (e.g., `"checking"` or `"savings"`), if available.
      */
+    @Deprecated("Prefer BankLinkRequests.CreateBankLinkRequest after Quiltt. Kept for bank_linking_unavailable fallback.")
     data class ConnectPlaidBankAccountRequest(
         val account: String,
         @SerializedName("public_token") val publicToken: String,

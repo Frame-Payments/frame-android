@@ -200,10 +200,16 @@ object PaymentMethodsAPI {
     /**
      * Creates a new ACH payment method by connecting a bank account via Plaid.
      *
+     * @deprecated Prefer [com.framepayments.framesdk.banklinks.BankLinksAPI.createBankLink] after a
+     *   Quiltt session. Kept for Quiltt `bank_linking_unavailable` fallback.
      * @param request The Plaid public token, account identifier, and optional institution metadata.
      * @return A pair of the created payment method and a networking error.
      */
+    @Deprecated(
+        "Prefer BankLinksAPI.createBankLink after Quiltt. Kept for bank_linking_unavailable fallback."
+    )
     suspend fun connectPlaidBankAccount(request: PaymentMethodRequests.ConnectPlaidBankAccountRequest): Pair<FrameObjects.PaymentMethod?, NetworkingError?> {
+        @Suppress("DEPRECATION")
         val endpoint = PaymentMethodEndpoints.ConnectPlaidBankAccount
         val (data, error) = FrameNetworking.performDataTaskWithRequest(endpoint, request, FrameAuthMode.Publishable)
         return Pair(data?.let { FrameNetworking.parseResponse<FrameObjects.PaymentMethod>(it) }, error)
@@ -408,10 +414,16 @@ object PaymentMethodsAPI {
     /**
      * Creates a new ACH payment method by connecting a bank account via Plaid and delivers the result to a callback.
      *
+     * @deprecated Prefer [com.framepayments.framesdk.banklinks.BankLinksAPI.createBankLink] after a
+     *   Quiltt session. Kept for Quiltt `bank_linking_unavailable` fallback.
      * @param request The Plaid public token, account identifier, and optional institution metadata.
      * @param completionHandler Called with the created payment method on success, or a [NetworkingError] on failure.
      */
+    @Deprecated(
+        "Prefer BankLinksAPI.createBankLink after Quiltt. Kept for bank_linking_unavailable fallback."
+    )
     fun connectPlaidBankAccount(request: PaymentMethodRequests.ConnectPlaidBankAccountRequest, completionHandler: (FrameObjects.PaymentMethod?, NetworkingError?) -> Unit) {
+        @Suppress("DEPRECATION")
         val endpoint = PaymentMethodEndpoints.ConnectPlaidBankAccount
         FrameNetworking.performDataTaskWithRequest(endpoint, request, FrameAuthMode.Publishable) { data, error ->
             completionHandler(data?.let { FrameNetworking.parseResponse<FrameObjects.PaymentMethod>(it) }, error)

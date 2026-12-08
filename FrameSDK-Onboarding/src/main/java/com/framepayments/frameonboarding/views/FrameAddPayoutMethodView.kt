@@ -26,10 +26,11 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  * Use this when a merchant wants to prompt an existing user to add a payout account at an
  * arbitrary point in their app, rather than as a step inside
  * [com.framepayments.frameonboarding.views.OnboardingContainerView]. The screen offers the same
- * Plaid Link connection and manual routing/account entry used during onboarding.
+ * Quiltt Connector bank link (Plaid fallback) and manual routing/account entry used during
+ * onboarding.
  *
- * @param accountId The Frame account ID the new payout method is attached to. Required — Plaid
- *   Link cannot be opened without it.
+ * @param accountId The Frame account ID the new payout method is attached to. Required — bank
+ *   linking cannot be opened without it.
  * @param clientSecret The onboarding-session token (`onb_sess_…`) or payout-session token
  *   (`pyt_sess_…`) minted by your server and handed to your app. Required. While this screen is
  *   presented every request authenticates with this token, scoping it to a single account.

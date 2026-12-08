@@ -1,4 +1,5 @@
 package com.framepayments.framesdk
+import com.google.gson.JsonParser
 import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONObject
@@ -92,7 +93,33 @@ sealed class NetworkingError : Exception() {
         return "Error: $body"
     }
 
+    /**
+     * Machine-readable `code` from a Frame error envelope body, when present.
+     *
+     * Bank-link session/create return `422` with `code: bank_linking_unavailable` when Quiltt
+     * is flagged off — see [isBankLinkingUnavailable]. Returns null for non-[ServerError] values
+     * or bodies without a string `code` field.
+     */
+    val errorCode: String?
+        get() = when (this) {
+            is ServerError -> extractEnvelopeCode(errorDescription)
+            else -> null
+        }
+
+    /**
+     * True when this is a `422` with `code: bank_linking_unavailable`.
+     *
+     * Callers of bank-link session/create should fall back to Plaid Link when this is true.
+     */
+    val isBankLinkingUnavailable: Boolean
+        get() = this is ServerError &&
+            statusCode == 422 &&
+            errorCode == BANK_LINKING_UNAVAILABLE_CODE
+
     internal companion object {
+        /** Frame API code when Quiltt bank linking is flagged off for the account. */
+        const val BANK_LINKING_UNAVAILABLE_CODE: String = "bank_linking_unavailable"
+
         /** Human copy for risk and geo-compliance rejections the server reports as bare codes. */
         fun riskMessage(message: String): String? =
             when (message.trim().lowercase()) {
@@ -105,6 +132,7 @@ sealed class NetworkingError : Exception() {
                     null
                 }
             }
+
         /// Pull a user-facing message from the Frame error envelope JSON. The server's
         /// `error_details` field is polymorphic — sometimes an object with a `message` key,
         /// sometimes a plain string (e.g. `"Card submitted is not a test card"` for 422
@@ -124,6 +152,25 @@ sealed class NetworkingError : Exception() {
                 if (rawDetails is String && rawDetails.isNotEmpty()) return rawDetails
                 val error = envelope.optString("error")
                 if (error.isNotEmpty()) error else null
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        /**
+         * Pulls top-level `code` from a Frame error envelope JSON body.
+         *
+         * Uses Gson (not `org.json.JSONObject`) so JVM unit tests with Android stubs still parse
+         * codes like `bank_linking_unavailable`.
+         */
+        fun extractEnvelopeCode(raw: String): String? {
+            if (raw.isEmpty()) return null
+            return try {
+                val el = JsonParser.parseString(raw)
+                if (!el.isJsonObject) return null
+                val code = el.asJsonObject.get("code") ?: return null
+                if (!code.isJsonPrimitive) return null
+                code.asString.takeIf { it.isNotEmpty() }
             } catch (_: Exception) {
                 null
             }

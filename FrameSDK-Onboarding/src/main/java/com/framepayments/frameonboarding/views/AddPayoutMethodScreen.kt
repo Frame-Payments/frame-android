@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.framepayments.frameonboarding.R
 import com.framepayments.frameonboarding.classes.OnboardingConfig
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorOverlay
 import com.framepayments.frameonboarding.reusable.BankAccountDetailView
 import com.framepayments.frameonboarding.reusable.MethodOptionRow
 import com.framepayments.framesdk_ui.reusable.ContinueButton
@@ -61,6 +62,7 @@ internal fun AddPayoutMethodScreen(
 ) {
     val bank by viewModel.bankAccountDraft.collectAsState()
     val plaidToken by viewModel.plaidLinkToken.collectAsState()
+    val quilttSession by viewModel.quilttSessionToLaunch.collectAsState()
     val isConnecting by viewModel.isConnectingPlaidBank.collectAsState()
 
     var showManualForm by rememberSaveable { mutableStateOf(false) }
@@ -117,6 +119,25 @@ internal fun AddPayoutMethodScreen(
         }
     }
 
+    quilttSession?.let { session ->
+        QuilttConnectorOverlay(
+            session = session,
+            onSuccess = { connectionId ->
+                val wasReconnect = !session.connectionId.isNullOrBlank()
+                viewModel.clearQuilttSessionToLaunch()
+                viewModel.handleQuilttSuccess(
+                    connectionId = connectionId,
+                    wasReconnect = wasReconnect,
+                    reconnectBankLinkId = session.reconnectBankLinkId
+                )
+            },
+            onDismissed = {
+                viewModel.clearQuilttSessionToLaunch()
+                viewModel.onQuilttDismissed()
+            }
+        )
+    }
+
     Scaffold(
         containerColor = LocalFrameTheme.current.colors.surface,
         topBar = {
@@ -144,7 +165,7 @@ internal fun AddPayoutMethodScreen(
             MethodOptionRow(
                 iconRes = R.drawable.ic_connect_bank,
                 title = "Connect a bank account",
-                onClick = { viewModel.fetchPlaidLinkToken() },
+                onClick = { viewModel.startBankLink() },
                 enabled = !isConnecting
             )
 

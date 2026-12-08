@@ -156,6 +156,8 @@ object AccountEventDetail {
     const val PERSONA_PROVIDER = "provider: persona"
     const val PLAID_PROVIDER = "provider: plaid"
     const val PLAID_USER_DISMISSED = "user dismissed Plaid"
+    const val QUILTT_PROVIDER = "provider: quiltt"
+    const val QUILTT_USER_DISMISSED = "user dismissed Quiltt Connector"
     const val BILLING_ADDRESS_ONLY_VERIFICATION_PATH = "address-only verification path"
     const val PAYOUT_METHOD_SET_AS_PRIMARY = "set as primary"
     const val PAYOUT_METHOD_MANUAL_ACH_PATH = "manual/ACH path"
