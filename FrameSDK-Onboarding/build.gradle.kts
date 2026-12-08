@@ -71,7 +71,10 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.compose)
 
-    // Plaid Link SDK
+    // Quiltt Connector SDK (primary bank linking; requires minSdk 26+)
+    implementation(libs.quiltt.connector)
+
+    // Plaid Link SDK (fallback when API returns bank_linking_unavailable)
     implementation(libs.plaid.link)
 
     // Persona Inquiry SDK (government-ID identity verification for the no-SSN path)

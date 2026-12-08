@@ -36,6 +36,9 @@ import com.framepayments.frameonboarding.plaid.PlaidLinkResult
 import com.framepayments.frameonboarding.plaid.PlaidLinkService
 import com.framepayments.frameonboarding.prove.ProveAuthService
 import com.framepayments.frameonboarding.prove.ProveAuthServiceError
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorResult
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorService
+import com.framepayments.frameonboarding.quiltt.QuilttSessionToLaunch
 import com.framepayments.framesdk.AddressSubregions
 import com.framepayments.framesdk.FrameAuthMode
 import com.framepayments.framesdk.FrameNetworking
@@ -223,6 +226,10 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
     private val _plaidLinkToken = MutableStateFlow<String?>(null)
     val plaidLinkToken: StateFlow<String?> = _plaidLinkToken.asStateFlow()
 
+    private val _quilttSessionToLaunch = MutableStateFlow<QuilttSessionToLaunch?>(null)
+    /** Non-null when [AddPayoutMethodScreen] should present the Quiltt Connector overlay. */
+    val quilttSessionToLaunch: StateFlow<QuilttSessionToLaunch?> = _quilttSessionToLaunch.asStateFlow()
+
     // Government-ID (Persona) no-SSN verification. [personaInquiryToLaunch] is set to the
     // /idv/session response once it returns; the personal-info view observes it from a
     // LaunchedEffect and launches the Persona SDK (the ActivityResult launcher is lifecycle-owned by
@@ -248,8 +255,8 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
     private val _isPerformingAction = MutableStateFlow(false)
     val isPerformingAction: StateFlow<Boolean> = _isPerformingAction.asStateFlow()
 
-    /// Backwards-compatible alias used by `AddPayoutMethodScreen` to drive the Plaid
-    /// "Connect Bank Account" button. Now backed by the unified action flag.
+    /// Backwards-compatible alias used by `AddPayoutMethodScreen` to drive the bank-link
+    /// "Connect Bank Account" button (Quiltt primary, Plaid fallback). Unified action flag.
     val isConnectingPlaidBank: StateFlow<Boolean> = _isPerformingAction.asStateFlow()
 
     /// Try to acquire the action guard. Returns true if the caller should proceed with the
@@ -266,6 +273,9 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
     }
 
     private fun buildPlaidService(accountId: String) = PlaidLinkService(accountId)
+
+    private fun buildQuilttService(accountId: String, bankLinkId: String? = null) =
+        QuilttConnectorService(accountId, bankLinkId)
 
     // Result to emit to the host (Completed / Cancelled only — errors stay in-flow via [userErrorMessage])
     private val _result = MutableStateFlow<OnboardingResult?>(null)
@@ -2256,6 +2266,10 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
         _plaidLinkToken.value = null
     }
 
+    fun clearQuilttSessionToLaunch() {
+        _quilttSessionToLaunch.value = null
+    }
+
     fun onPlaidDismissed(errorMessage: String? = null) {
         if (errorMessage != null) {
             AccountEventEmitter.emit(
@@ -2273,34 +2287,148 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
         _isPerformingAction.value = false
     }
 
-    fun fetchPlaidLinkToken() {
+    fun onQuilttDismissed(errorMessage: String? = null) {
+        if (errorMessage != null) {
+            AccountEventEmitter.emit(
+                AccountEventName.BANK_LINK_FAILED,
+                AccountEventScreen.PAYOUT_METHOD,
+                detail = errorMessage
+            )
+        } else {
+            AccountEventEmitter.emit(
+                AccountEventName.BANK_LINK_CANCELLED,
+                AccountEventScreen.PAYOUT_METHOD,
+                detail = AccountEventDetail.QUILTT_USER_DISMISSED
+            )
+        }
+        _quilttSessionToLaunch.value = null
+        _isPerformingAction.value = false
+    }
+
+    /**
+     * Starts bank linking via Quiltt. On `422 bank_linking_unavailable`, falls back to Plaid.
+     *
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     */
+    fun startBankLink(bankLinkId: String? = null) {
         val accountId = _resolvedAccountId.value ?: return
-        if (_plaidLinkToken.value != null) return
+        if (_quilttSessionToLaunch.value != null || _plaidLinkToken.value != null) return
         if (retryUnelectedPayoutMethod()) return
         if (_isPerformingAction.value) return
         _isPerformingAction.value = true
         AccountEventEmitter.emit(
             AccountEventName.BANK_LINK_STARTED,
             AccountEventScreen.PAYOUT_METHOD,
-            detail = AccountEventDetail.PLAID_PROVIDER
+            detail = AccountEventDetail.QUILTT_PROVIDER
         )
         viewModelScope.launch {
-            val service = buildPlaidService(accountId)
-            service.fetchLinkToken()
-            val token = service.linkToken.value
-            if (token != null) {
-                // Action stays active across the Plaid sheet; cleared by handlePlaidSuccess /
-                // onPlaidDismissed once the user finishes or cancels the link flow.
-                _plaidLinkToken.value = token
-            } else {
-                _isPerformingAction.value = false
-                val err = (service.result.value as? PlaidLinkResult.Failure)?.error
-                AccountEventEmitter.emit(
-                    AccountEventName.BANK_LINK_FAILED,
-                    AccountEventScreen.PAYOUT_METHOD,
-                    detail = "$err"
-                )
-                reportUserError(userMessageForNetworkError(err))
+            val service = buildQuilttService(accountId, bankLinkId)
+            service.startSession()
+            when (val outcome = service.result.value) {
+                is QuilttConnectorResult.BankLinkingUnavailable -> {
+                    AccountEventEmitter.emit(
+                        AccountEventName.BANK_LINK_STARTED,
+                        AccountEventScreen.PAYOUT_METHOD,
+                        detail = AccountEventDetail.PLAID_PROVIDER
+                    )
+                    fetchPlaidLinkTokenInternal(accountId)
+                }
+                is QuilttConnectorResult.Failure -> {
+                    _isPerformingAction.value = false
+                    AccountEventEmitter.emit(
+                        AccountEventName.BANK_LINK_FAILED,
+                        AccountEventScreen.PAYOUT_METHOD,
+                        detail = "${outcome.error ?: outcome.message}"
+                    )
+                    reportUserError(
+                        outcome.message ?: userMessageForNetworkError(outcome.error)
+                    )
+                }
+                else -> {
+                    val session = service.sessionToLaunch.value
+                    if (session != null) {
+                        // Action stays active across the Connector sheet.
+                        _quilttSessionToLaunch.value = session
+                    } else {
+                        _isPerformingAction.value = false
+                        reportUserError(userMessageForNetworkError(null))
+                    }
+                }
+            }
+        }
+    }
+
+    /** @deprecated Prefer [startBankLink]. Kept so existing call sites still compile during migration. */
+    @Deprecated("Prefer startBankLink(); Quiltt is primary with Plaid fallback.")
+    fun fetchPlaidLinkToken() {
+        startBankLink()
+    }
+
+    private suspend fun fetchPlaidLinkTokenInternal(accountId: String) {
+        val service = buildPlaidService(accountId)
+        service.fetchLinkToken()
+        val token = service.linkToken.value
+        if (token != null) {
+            _plaidLinkToken.value = token
+        } else {
+            _isPerformingAction.value = false
+            val err = (service.result.value as? PlaidLinkResult.Failure)?.error
+            AccountEventEmitter.emit(
+                AccountEventName.BANK_LINK_FAILED,
+                AccountEventScreen.PAYOUT_METHOD,
+                detail = "$err"
+            )
+            reportUserError(userMessageForNetworkError(err))
+        }
+    }
+
+    /**
+     * After Quiltt Connector success: create/poll bank link, then elect payout.
+     *
+     * Open decision (FRA-8536): polls until `payment_method_id` (FRA-8547). May time out where
+     * attach is not live.
+     */
+    fun handleQuilttSuccess(
+        connectionId: String?,
+        wasReconnect: Boolean,
+        reconnectBankLinkId: String?
+    ) {
+        val accountId = _resolvedAccountId.value ?: return
+        _quilttSessionToLaunch.value = null
+        viewModelScope.launch {
+            _isPerformingAction.value = true
+            try {
+                val service = buildQuilttService(accountId, reconnectBankLinkId)
+                service.handleConnectorSuccess(connectionId, wasReconnect, reconnectBankLinkId)
+                when (val outcome = service.result.value) {
+                    is QuilttConnectorResult.Success -> {
+                        applyConnectedPayoutMethod(outcome.paymentMethod, AccountEventDetail.QUILTT_PROVIDER)
+                    }
+                    is QuilttConnectorResult.BankLinkingUnavailable -> {
+                        AccountEventEmitter.emit(
+                            AccountEventName.BANK_LINK_STARTED,
+                            AccountEventScreen.PAYOUT_METHOD,
+                            detail = AccountEventDetail.PLAID_PROVIDER
+                        )
+                        fetchPlaidLinkTokenInternal(accountId)
+                        return@launch
+                    }
+                    is QuilttConnectorResult.Failure -> {
+                        AccountEventEmitter.emit(
+                            AccountEventName.BANK_LINK_FAILED,
+                            AccountEventScreen.PAYOUT_METHOD,
+                            detail = "${outcome.error ?: outcome.message}"
+                        )
+                        reportUserError(
+                            outcome.message ?: userMessageForNetworkError(outcome.error)
+                        )
+                    }
+                    is QuilttConnectorResult.Dismissed, null -> {}
+                }
+            } finally {
+                if (_plaidLinkToken.value == null) {
+                    _isPerformingAction.value = false
+                }
             }
         }
     }
@@ -2324,31 +2452,7 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
                 service.connectBankAccount(publicToken, plaidAccountId, institutionName, subtype)
                 when (val outcome = service.result.value) {
                     is PlaidLinkResult.Success -> {
-                        val payoutMethod = outcome.paymentMethod
-                        val ach = payoutMethod.ach
-                        @Suppress("USELESS_CAST")
-                        val payoutMethodId = payoutMethod.id as String?
-                        if (ach != null && payoutMethodId != null) {
-                            AccountEventEmitter.emit(
-                                AccountEventName.BANK_LINK_COMPLETED,
-                                AccountEventScreen.PAYOUT_METHOD,
-                                detail = AccountEventDetail.PLAID_PROVIDER
-                            )
-                            _savedPayoutMethods.value += PaymentMethodSummary(
-                                id = payoutMethodId,
-                                brand = "BANK",
-                                last4 = ach.lastFour ?: "",
-                                exp = ""
-                            )
-                            electAddedPayoutMethod(payoutMethodId)
-                        } else {
-                            AccountEventEmitter.emit(
-                                AccountEventName.BANK_LINK_FAILED,
-                                AccountEventScreen.PAYOUT_METHOD,
-                                detail = AccountEventDetail.PLAID_PROVIDER
-                            )
-                            reportUserError(userMessageForNetworkError(null))
-                        }
+                        applyConnectedPayoutMethod(outcome.paymentMethod, AccountEventDetail.PLAID_PROVIDER)
                     }
                     is PlaidLinkResult.Failure -> {
                         AccountEventEmitter.emit(
@@ -2363,6 +2467,36 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
             } finally {
                 _isPerformingAction.value = false
             }
+        }
+    }
+
+    private suspend fun applyConnectedPayoutMethod(
+        payoutMethod: FrameObjects.PaymentMethod,
+        providerDetail: String
+    ) {
+        val ach = payoutMethod.ach
+        @Suppress("USELESS_CAST")
+        val payoutMethodId = payoutMethod.id as String?
+        if (ach != null && payoutMethodId != null) {
+            AccountEventEmitter.emit(
+                AccountEventName.BANK_LINK_COMPLETED,
+                AccountEventScreen.PAYOUT_METHOD,
+                detail = providerDetail
+            )
+            _savedPayoutMethods.value += PaymentMethodSummary(
+                id = payoutMethodId,
+                brand = "BANK",
+                last4 = ach.lastFour ?: "",
+                exp = ""
+            )
+            electAddedPayoutMethod(payoutMethodId)
+        } else {
+            AccountEventEmitter.emit(
+                AccountEventName.BANK_LINK_FAILED,
+                AccountEventScreen.PAYOUT_METHOD,
+                detail = providerDetail
+            )
+            reportUserError(userMessageForNetworkError(null))
         }
     }
 

@@ -229,6 +229,63 @@ class AccountsAPITest {
     }
 
     @Test
+    fun testCreateBankLinkSession() = runBlocking {
+        val responseBody = """
+            {"session_token":"session-token","connector_id":"connector-1",
+             "expires_at":1721010605,"connection_id":null}
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(responseBody))
+
+        val (result, error) = AccountsAPI.createBankLinkSession("acc_123")
+
+        assertNotNull(result)
+        assertNull(error)
+        assertEquals("session-token", result?.sessionToken)
+        assertEquals("connector-1", result?.connectorId)
+        assertEquals(1721010605L, result?.expiresAt)
+        assertNull(result?.connectionId)
+
+        val recorded = mockWebServer.takeRequest()
+        assertEquals("GET", recorded.method)
+        assertEquals("/v1/accounts/acc_123/bank_link_session", recorded.requestUrl?.encodedPath)
+        assertNull(recorded.requestUrl?.queryParameter("bank_link"))
+    }
+
+    @Test
+    fun testCreateBankLinkSessionReconnectQuery() = runBlocking {
+        val responseBody = """
+            {"session_token":"session-token","connector_id":"connector-1",
+             "expires_at":1721010605,"connection_id":"conn_existing"}
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(responseBody))
+
+        val (result, error) = AccountsAPI.getBankLinkSession("acc_123", bankLinkId = "bl_123")
+
+        assertNotNull(result)
+        assertNull(error)
+        assertEquals("conn_existing", result?.connectionId)
+
+        val recorded = mockWebServer.takeRequest()
+        assertEquals("bl_123", recorded.requestUrl?.queryParameter("bank_link"))
+    }
+
+    @Test
+    fun testCreateBankLinkSessionUnavailable() = runBlocking {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(422)
+                .setBody("""{"code":"bank_linking_unavailable","error":"Unprocessable Entity"}""")
+        )
+
+        val (result, error) = AccountsAPI.createBankLinkSession("acc_123")
+
+        assertNull(result)
+        assertNotNull(error)
+        assertTrue(error!!.isBankLinkingUnavailable)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
     fun testGetPlaidLinkToken() = runBlocking {
         val responseBody = """{"link_token":"link-sandbox-abc123"}"""
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(responseBody))
@@ -246,6 +303,7 @@ class AccountsAPITest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun testGetPlaidLinkTokenEmptyId() = runBlocking {
         val (result, error) = AccountsAPI.getPlaidLinkToken("")
 
@@ -254,6 +312,7 @@ class AccountsAPITest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun testGetPlaidLinkTokenNetworkError() = runBlocking {
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
 

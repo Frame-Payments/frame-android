@@ -9,6 +9,9 @@ import com.framepayments.frameonboarding.persona.PersonaVerificationResult
 import com.framepayments.frameonboarding.persona.PersonaVerificationService
 import com.framepayments.frameonboarding.plaid.PlaidLinkResult
 import com.framepayments.frameonboarding.plaid.PlaidLinkService
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorResult
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorService
+import com.framepayments.frameonboarding.quiltt.QuilttSessionToLaunch
 import com.framepayments.framesdk.FrameNetworking
 import com.framepayments.framesdk.NetworkingError
 import com.framepayments.framesdk.accounts.AccountObjects
@@ -62,6 +65,15 @@ class ContentViewModel : ViewModel() {
 
     private val _plaidService = MutableStateFlow<PlaidLinkService?>(null)
     val plaidService: StateFlow<PlaidLinkService?> = _plaidService.asStateFlow()
+
+    private val _quilttService = MutableStateFlow<QuilttConnectorService?>(null)
+    val quilttService: StateFlow<QuilttConnectorService?> = _quilttService.asStateFlow()
+
+    private val _quilttSessionToLaunch = MutableStateFlow<QuilttSessionToLaunch?>(null)
+    val quilttSessionToLaunch: StateFlow<QuilttSessionToLaunch?> = _quilttSessionToLaunch.asStateFlow()
+
+    private val _isConnectingBank = MutableStateFlow(false)
+    val isConnectingBank: StateFlow<Boolean> = _isConnectingBank.asStateFlow()
 
     private val _demoAlert = MutableStateFlow<DemoAlertMessage?>(null)
     val demoAlert: StateFlow<DemoAlertMessage?> = _demoAlert.asStateFlow()
@@ -319,27 +331,126 @@ class ContentViewModel : ViewModel() {
         _onboardingMintState.value = OnboardingMintState.Idle
     }
 
-    fun startPlaidLink() {
-        if (_plaidService.value?.isConnecting?.value == true) return
+    /**
+     * Starts Quiltt bank linking; falls back to Plaid when the API returns
+     * `bank_linking_unavailable`.
+     */
+    fun startBankLink() {
+        if (_isConnectingBank.value) return
         val accountId = _accountId.value.takeIf { it.isNotBlank() } ?: run {
             _demoAlert.value = DemoAlertMessage(
-                title = "Plaid",
+                title = "Bank link",
                 body = "No account set. Onboard or enter an account ID first."
             )
             return
         }
+        _isConnectingBank.value = true
         viewModelScope.launch {
-            val service = PlaidLinkService(accountId)
-            _plaidService.value = service
-            service.fetchLinkToken()
-            if (service.linkToken.value == null) {
-                _demoAlert.value = DemoAlertMessage(
-                    title = "Plaid",
-                    body = "Failed to get Plaid token (${service.result.value})"
-                )
-                _plaidService.value = null
+            val service = QuilttConnectorService(accountId)
+            _quilttService.value = service
+            service.startSession()
+            when (val outcome = service.result.value) {
+                is QuilttConnectorResult.BankLinkingUnavailable -> {
+                    startPlaidLinkInternal(accountId)
+                }
+                is QuilttConnectorResult.Failure -> {
+                    _demoAlert.value = DemoAlertMessage(
+                        title = "Bank link failed",
+                        body = outcome.message ?: outcome.error?.toString() ?: "Unknown error"
+                    )
+                    _quilttService.value = null
+                    _isConnectingBank.value = false
+                }
+                else -> {
+                    val session = service.sessionToLaunch.value
+                    if (session != null) {
+                        _quilttSessionToLaunch.value = session
+                    } else {
+                        _demoAlert.value = DemoAlertMessage(
+                            title = "Bank link",
+                            body = "Failed to start Quiltt session"
+                        )
+                        _quilttService.value = null
+                        _isConnectingBank.value = false
+                    }
+                }
             }
         }
+    }
+
+    /** @deprecated Prefer [startBankLink]. */
+    @Deprecated("Prefer startBankLink(); Quiltt is primary with Plaid fallback.")
+    fun startPlaidLink() {
+        startBankLink()
+    }
+
+    private suspend fun startPlaidLinkInternal(accountId: String) {
+        val service = PlaidLinkService(accountId)
+        _plaidService.value = service
+        service.fetchLinkToken()
+        if (service.linkToken.value == null) {
+            _demoAlert.value = DemoAlertMessage(
+                title = "Plaid",
+                body = "Failed to get Plaid token (${service.result.value})"
+            )
+            _plaidService.value = null
+            _isConnectingBank.value = false
+        }
+    }
+
+    fun clearQuilttSessionToLaunch() {
+        _quilttSessionToLaunch.value = null
+    }
+
+    fun handleQuilttSuccess(
+        connectionId: String?,
+        wasReconnect: Boolean,
+        reconnectBankLinkId: String?
+    ) {
+        val accountId = _accountId.value.takeIf { it.isNotBlank() } ?: return
+        _quilttSessionToLaunch.value = null
+        viewModelScope.launch {
+            val service = QuilttConnectorService(accountId, reconnectBankLinkId)
+            _quilttService.value = service
+            service.handleConnectorSuccess(connectionId, wasReconnect, reconnectBankLinkId)
+            when (val outcome = service.result.value) {
+                is QuilttConnectorResult.Success -> {
+                    val pm = outcome.paymentMethod
+                    val mask = pm.ach?.lastFour?.let { "••$it" }.orEmpty()
+                    _demoAlert.value = DemoAlertMessage(
+                        title = "Bank account connected",
+                        body = buildString {
+                            append("Payment method saved via Quiltt.\n\n")
+                            append("ID: ${pm.id}")
+                            if (mask.isNotEmpty()) append("\nAccount: $mask")
+                        }
+                    )
+                    _isConnectingBank.value = false
+                }
+                is QuilttConnectorResult.BankLinkingUnavailable -> {
+                    startPlaidLinkInternal(accountId)
+                    return@launch
+                }
+                is QuilttConnectorResult.Failure -> {
+                    _demoAlert.value = DemoAlertMessage(
+                        title = "Bank link failed",
+                        body = outcome.message ?: outcome.error?.toString() ?: "Unknown error"
+                    )
+                    _isConnectingBank.value = false
+                }
+                else -> {
+                    _isConnectingBank.value = false
+                }
+            }
+            _quilttService.value = null
+        }
+    }
+
+    fun onQuilttDismissed() {
+        _quilttSessionToLaunch.value = null
+        _quilttService.value?.onDismissed()
+        _quilttService.value = null
+        _isConnectingBank.value = false
     }
 
     fun handlePlaidSuccess(
@@ -380,6 +491,7 @@ class ContentViewModel : ViewModel() {
             }
             service.clearResult()
             _plaidService.value = null
+            _isConnectingBank.value = false
         }
     }
 
@@ -388,6 +500,7 @@ class ContentViewModel : ViewModel() {
         service?.onDismissed()
         service?.clearResult()
         _plaidService.value = null
+        _isConnectingBank.value = false
     }
 
     /**

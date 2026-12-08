@@ -219,15 +219,59 @@ object AccountsAPI {
     }
 
     /**
+     * Creates a Quiltt Connector bank-link session for the account.
+     *
+     * Omit [bankLinkId] to link a new bank. Pass a bank-link id to reconnect.
+     *
+     * Auth: default bearer (secret / `onb_sess_` / `pyt_sess_`). A publishable key is rejected.
+     * When Quiltt is flagged off the API returns `422` with `code: bank_linking_unavailable`
+     * ([NetworkingError.isBankLinkingUnavailable]); fall back to [getPlaidLinkToken].
+     *
+     * @param accountId The ID of the account.
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     * @return A pair of the [AccountResponses.BankLinkSessionResponse] and any [NetworkingError].
+     */
+    suspend fun createBankLinkSession(
+        accountId: String,
+        bankLinkId: String? = null
+    ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?> {
+        if (accountId.isEmpty()) return Pair(null, null)
+        val endpoint = AccountEndpoints.GetBankLinkSession(accountId, bankLinkId)
+        val (data, error) = FrameNetworking.performDataTask(endpoint)
+        if (error != null) return Pair(null, error)
+        return Pair(data?.let { FrameNetworking.parseResponse<AccountResponses.BankLinkSessionResponse>(it) }, null)
+    }
+
+    /**
+     * Alias of [createBankLinkSession] matching the GET endpoint name.
+     *
+     * @param accountId The ID of the account.
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     * @return A pair of the [AccountResponses.BankLinkSessionResponse] and any [NetworkingError].
+     */
+    suspend fun getBankLinkSession(
+        accountId: String,
+        bankLinkId: String? = null
+    ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?> =
+        createBankLinkSession(accountId, bankLinkId)
+
+    /**
      * Retrieves a Plaid Link token for the given account to initiate a bank-account connection flow.
      *
+     * @deprecated Prefer [createBankLinkSession]. Kept for Quiltt `bank_linking_unavailable` fallback.
      * @param accountId The ID of the account for which to generate the token.
      * @return A pair of the [AccountResponses.PlaidLinkTokenResponse] and any [NetworkingError].
      */
+    @Deprecated(
+        "Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.",
+        ReplaceWith("createBankLinkSession(accountId)")
+    )
     suspend fun getPlaidLinkToken(accountId: String): Pair<AccountResponses.PlaidLinkTokenResponse?, NetworkingError?> {
         if (accountId.isEmpty()) return Pair(null, null)
+        @Suppress("DEPRECATION")
         val endpoint = AccountEndpoints.GetPlaidLinkToken(accountId, androidPackageName = "com.framepayments.frame")
         val (data, error) = FrameNetworking.performDataTask(endpoint)
+        @Suppress("DEPRECATION")
         return Pair(data?.let { FrameNetworking.parseResponse<AccountResponses.PlaidLinkTokenResponse>(it) }, error)
     }
 
@@ -427,15 +471,54 @@ object AccountsAPI {
     }
 
     /**
+     * Creates a Quiltt Connector bank-link session for the account.
+     *
+     * @param accountId The ID of the account.
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     * @param completionHandler Called with the [AccountResponses.BankLinkSessionResponse] or a [NetworkingError].
+     */
+    fun createBankLinkSession(
+        accountId: String,
+        bankLinkId: String? = null,
+        completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> Unit
+    ) {
+        if (accountId.isEmpty()) return completionHandler(null, null)
+        val endpoint = AccountEndpoints.GetBankLinkSession(accountId, bankLinkId)
+        FrameNetworking.performDataTask(endpoint) { data, error ->
+            completionHandler(data?.let { FrameNetworking.parseResponse<AccountResponses.BankLinkSessionResponse>(it) }, error)
+        }
+    }
+
+    /**
+     * Alias of [createBankLinkSession] matching the GET endpoint name.
+     *
+     * @param accountId The ID of the account.
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     * @param completionHandler Called with the [AccountResponses.BankLinkSessionResponse] or a [NetworkingError].
+     */
+    fun getBankLinkSession(
+        accountId: String,
+        bankLinkId: String? = null,
+        completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> Unit
+    ) = createBankLinkSession(accountId, bankLinkId, completionHandler)
+
+    /**
      * Retrieves a Plaid Link token for the given account to initiate a bank-account connection flow.
      *
+     * @deprecated Prefer [createBankLinkSession]. Kept for Quiltt `bank_linking_unavailable` fallback.
      * @param accountId The ID of the account for which to generate the token.
      * @param completionHandler Called with the [AccountResponses.PlaidLinkTokenResponse] or a [NetworkingError].
      */
+    @Deprecated(
+        "Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.",
+        ReplaceWith("createBankLinkSession(accountId, completionHandler = completionHandler)")
+    )
     fun getPlaidLinkToken(accountId: String, completionHandler: (AccountResponses.PlaidLinkTokenResponse?, NetworkingError?) -> Unit) {
         if (accountId.isEmpty()) return completionHandler(null, null)
+        @Suppress("DEPRECATION")
         val endpoint = AccountEndpoints.GetPlaidLinkToken(accountId, androidPackageName = "com.framepayments.frame")
         FrameNetworking.performDataTask(endpoint) { data, error ->
+            @Suppress("DEPRECATION")
             completionHandler(data?.let { FrameNetworking.parseResponse<AccountResponses.PlaidLinkTokenResponse>(it) }, error)
         }
     }

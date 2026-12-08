@@ -205,6 +205,7 @@ class PaymentMethodsAPITest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun testConnectPlaidBankAccount() = runBlocking {
         val responseBody = paymentMethodJson("pm_123", "ach")
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(responseBody))
@@ -233,6 +234,7 @@ class PaymentMethodsAPITest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun testConnectPlaidBankAccountNetworkError() = runBlocking {
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
 

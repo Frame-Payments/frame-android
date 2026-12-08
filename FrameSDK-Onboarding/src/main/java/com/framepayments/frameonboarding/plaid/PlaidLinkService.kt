@@ -29,6 +29,9 @@ sealed class PlaidLinkResult {
  * Reusable service that manages the Plaid Link token lifecycle and bank account connection.
  * Follows the same pattern as ProveAuthService — owns the state, callers react to it.
  *
+ * Prefer [com.framepayments.frameonboarding.quiltt.QuilttConnectorService] for bank linking.
+ * This service remains the fallback when the API returns `422 bank_linking_unavailable`.
+ *
  * Usage:
  *  1. Call [fetchLinkToken] to begin. Observe [linkToken] — when non-null, launch Plaid Link UI.
  *  2. After launch, call [clearLinkToken] so the LaunchedEffect won't re-fire.
@@ -50,6 +53,7 @@ class PlaidLinkService(
     val result: StateFlow<PlaidLinkResult?> = _result.asStateFlow()
 
     /** Fetches a Plaid Link token from the Frame API and stores it in [linkToken]. No-op if already loading or a token exists. */
+    @Suppress("DEPRECATION")
     suspend fun fetchLinkToken() {
         if (_isConnecting.value || _linkToken.value != null) return
         _isConnecting.value = true
@@ -69,6 +73,7 @@ class PlaidLinkService(
     }
 
     /** Exchanges the Plaid public token for a Frame PaymentMethod and stores the result in [result]. */
+    @Suppress("DEPRECATION")
     suspend fun connectBankAccount(
         publicToken: String,
         plaidAccountId: String,
