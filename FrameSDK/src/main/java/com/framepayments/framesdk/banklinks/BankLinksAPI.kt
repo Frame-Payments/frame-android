@@ -9,10 +9,8 @@ import kotlinx.coroutines.delay
  *
  * Auth: default bearer (secret key, `onb_sess_`, or `pyt_sess_`). A publishable key is rejected.
  *
- * Onboarding (FRA-8536 / frame-js FRA-8537) continues after [createBankLink] with a pending
- * bank link — no client polling and no client elect. FRA-8547 attach sets
- * [BankLinkObjects.BankLink.paymentMethodId]; FRA-8602 elects payout when none is set.
- * [waitForPaymentMethod] remains for callers that explicitly need to wait; onboarding does not.
+ * Onboarding continues after [createBankLink] with a pending bank link — no client polling and
+ * no client elect. The backend attaches the ACH payment method and elects payout when none is set.
  */
 object BankLinksAPI {
 
@@ -64,16 +62,17 @@ object BankLinksAPI {
      * Polls [getBankLinkWith] until [BankLinkObjects.BankLink.paymentMethodId] is set, or until
      * [timeoutMs] elapses.
      *
-     * Not used by the onboarding happy path (FRA-8536): continue with a pending bank link after
-     * create. Kept for callers that explicitly need to wait for FRA-8547 attach.
+     * Not used by the onboarding happy path (continue with a pending bank link after create).
+     * Kept for callers that explicitly need to wait for attach.
      *
      * @param bankLinkId The bank-link identifier returned by [createBankLink].
      * @param timeoutMs Max time to wait. Default 60s.
      * @param intervalMs Delay between polls. Default 2s.
      * @return A pair of the verified bank link (with payment method) and any [NetworkingError].
-     *   On timeout, returns `null` and a [NetworkingError.ServerError] with a clear message.
+     *   On timeout, returns the latest pending snapshot (may be null) and a
+     *   [NetworkingError.ServerError] with [PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE].
      */
-    suspend fun waitForPaymentMethod(
+    internal suspend fun waitForPaymentMethod(
         bankLinkId: String,
         timeoutMs: Long = DEFAULT_POLL_TIMEOUT_MS,
         intervalMs: Long = DEFAULT_POLL_INTERVAL_MS
@@ -133,14 +132,12 @@ object BankLinksAPI {
     }
 
     /** Default poll timeout for [waitForPaymentMethod] (60s). */
-    const val DEFAULT_POLL_TIMEOUT_MS: Long = 60_000L
+    internal const val DEFAULT_POLL_TIMEOUT_MS: Long = 60_000L
 
     /** Default poll interval for [waitForPaymentMethod] (2s). */
-    const val DEFAULT_POLL_INTERVAL_MS: Long = 2_000L
+    internal const val DEFAULT_POLL_INTERVAL_MS: Long = 2_000L
 
-    /**
-     * Clear error when [waitForPaymentMethod] times out before FRA-8547 sets `payment_method_id`.
-     */
-    const val PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE: String =
+    /** Clear error when [waitForPaymentMethod] times out before attach sets `payment_method_id`. */
+    internal const val PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE: String =
         "Your bank was linked, but verification is still pending. Please try again in a moment."
 }

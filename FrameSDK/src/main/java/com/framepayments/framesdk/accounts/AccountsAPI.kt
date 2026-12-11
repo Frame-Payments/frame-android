@@ -221,15 +221,15 @@ object AccountsAPI {
     /**
      * Creates a Quiltt Connector bank-link session for the account.
      *
-     * Omit [bankLinkId] for a new link (FRA-8536 onboarding). Pass a bank-link id to reconnect
-     * (FRA-8548); onboarding first-link does not pass it.
+     * Omit [bankLinkId] for a new link. Pass a bank-link id to reconnect; onboarding first-link
+     * does not pass it.
      *
      * Auth: default bearer (secret / `onb_sess_` / `pyt_sess_`). A publishable key is rejected.
      * When Quiltt is flagged off the API returns `422` with `code: bank_linking_unavailable`
      * ([NetworkingError.isBankLinkingUnavailable]); fall back to [getPlaidLinkToken].
      *
      * @param accountId The ID of the account.
-     * @param bankLinkId Optional existing bank-link id for reconnect mode (FRA-8548).
+     * @param bankLinkId Optional existing bank-link id for reconnect mode.
      * @return A pair of the [AccountResponses.BankLinkSessionResponse] and any [NetworkingError].
      */
     suspend fun createBankLinkSession(
@@ -263,10 +263,7 @@ object AccountsAPI {
      * @param accountId The ID of the account for which to generate the token.
      * @return A pair of the [AccountResponses.PlaidLinkTokenResponse] and any [NetworkingError].
      */
-    @Deprecated(
-        "Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.",
-        ReplaceWith("createBankLinkSession(accountId)")
-    )
+    @Deprecated("Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.")
     suspend fun getPlaidLinkToken(accountId: String): Pair<AccountResponses.PlaidLinkTokenResponse?, NetworkingError?> {
         if (accountId.isEmpty()) return Pair(null, null)
         @Suppress("DEPRECATION")
@@ -510,10 +507,7 @@ object AccountsAPI {
      * @param accountId The ID of the account for which to generate the token.
      * @param completionHandler Called with the [AccountResponses.PlaidLinkTokenResponse] or a [NetworkingError].
      */
-    @Deprecated(
-        "Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.",
-        ReplaceWith("createBankLinkSession(accountId, completionHandler = completionHandler)")
-    )
+    @Deprecated("Prefer createBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.")
     fun getPlaidLinkToken(accountId: String, completionHandler: (AccountResponses.PlaidLinkTokenResponse?, NetworkingError?) -> Unit) {
         if (accountId.isEmpty()) return completionHandler(null, null)
         @Suppress("DEPRECATION")

@@ -108,6 +108,8 @@ internal sealed class VerifyPhoneUi {
 }
 
 internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : ViewModel() {
+    /** HTTPS App Link for Quiltt OAuth redirects from [OnboardingConfig.bankLinkAppLauncherUrl]. */
+    val bankLinkAppLauncherUrl: String get() = config.bankLinkAppLauncherUrl
 
     private val _requiredCapabilities = MutableStateFlow(config.requiredCapabilities.toList())
 
@@ -2061,37 +2063,28 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
     }
 
     /**
-     * Clears a pending Quiltt bank-link / payment-method selection when the customer switches to
-     * another add path (e.g. manual ACH), so submit cannot short-circuit with the old link.
-     */
-    fun clearPendingBankLinkSelection() {
-        _onboardingData.update {
-            it.copy(selectedBankLinkId = null, selectedPayoutMethodId = null)
-        }
-    }
-
-    /**
      * Continue on a saved payout method: elects it as the account's payout destination, then
      * calls [onElected]. Elected on Continue rather than on row tap, so browsing doesn't call the API.
      *
      * When [OnboardingData.selectedBankLinkId] is set (Quiltt pending link), skips elect —
-     * FRA-8602 elects on the backend — and calls [onElected] with the bank-link id.
+     * the backend elects when no payout bank is already set — and calls [onElected] with the
+     * bank-link id. Payment-method selection takes precedence when both are somehow set.
      */
     fun electSelectedPayoutMethod(onElected: (String) -> Unit) {
-        val bankLinkId = _onboardingData.value.selectedBankLinkId
-        if (bankLinkId != null) {
-            onElected(bankLinkId)
+        val paymentMethodId = _onboardingData.value.selectedPayoutMethodId
+        if (paymentMethodId != null) {
+            if (!beginAction()) return
+            viewModelScope.launch {
+                try {
+                    if (electPayoutMethod(paymentMethodId)) onElected(paymentMethodId)
+                } finally {
+                    endAction()
+                }
+            }
             return
         }
-        val id = _onboardingData.value.selectedPayoutMethodId ?: return
-        if (!beginAction()) return
-        viewModelScope.launch {
-            try {
-                if (electPayoutMethod(id)) onElected(id)
-            } finally {
-                endAction()
-            }
-        }
+        val bankLinkId = _onboardingData.value.selectedBankLinkId ?: return
+        onElected(bankLinkId)
     }
 
     // A bank added whose election failed; retried on the next add instead of creating a duplicate.
@@ -2127,7 +2120,10 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
         unelectedPayoutMethodId = payoutMethodId
         if (!electPayoutMethod(payoutMethodId)) return
         // Selected only after the election: the standalone views report Completed on this.
-        _onboardingData.update { it.copy(selectedPayoutMethodId = payoutMethodId) }
+        // Clear any pending Quiltt bank link so Continue elects this payment method.
+        _onboardingData.update {
+            it.copy(selectedPayoutMethodId = payoutMethodId, selectedBankLinkId = null)
+        }
         clearAccountDetails()
         // Back to Select so the applicant confirms the new bank with Continue, matching iOS.
         val select = orderedSteps.firstOrNull { it == OnboardingStep.SelectPayoutMethod }
@@ -2235,8 +2231,6 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
             reportUserError("Please enter valid bank account details.")
             return
         }
-        // Manual path replaces any pending Quiltt selection.
-        clearPendingBankLinkSelection()
         if (retryUnelectedPayoutMethod()) return
         val draft = _bankAccountDraft.value
         if (!beginAction()) return
@@ -2412,10 +2406,16 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
 
     /**
      * After Quiltt Connector success: `POST /bank_links` and continue with the pending bank-link
-     * id. No client poll and no client elect (FRA-8547 / FRA-8602 are backend).
+     * id. No client poll and no client elect (attach and elect run on the backend).
      */
     fun handleQuilttSuccess(connectionId: String?) {
-        val accountId = _resolvedAccountId.value ?: return
+        val accountId = _resolvedAccountId.value
+        if (accountId == null) {
+            _quilttSessionToLaunch.value = null
+            _isPerformingAction.value = false
+            reportUserError(userMessageForNetworkError(null))
+            return
+        }
         _quilttSessionToLaunch.value = null
         viewModelScope.launch {
             _isPerformingAction.value = true
@@ -2494,9 +2494,10 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
 
     /**
      * Stores a pending Quiltt bank link and advances the payout segment without electing.
-     * Matches frame-js: continue with `bankLinkId`; FRA-8547 / FRA-8602 run on the backend.
+     * Matches frame-js: continue with `bankLinkId`; attach and elect run on the backend.
+     * Even when `payment_method_id` is present, do not client-elect.
      */
-    private suspend fun applyPendingBankLink(bankLink: com.framepayments.framesdk.banklinks.BankLinkObjects.BankLink) {
+    private fun applyPendingBankLink(bankLink: com.framepayments.framesdk.banklinks.BankLinkObjects.BankLink) {
         val bankLinkId = bankLink.id
         if (bankLinkId.isNullOrBlank()) {
             AccountEventEmitter.emit(
@@ -2512,19 +2513,8 @@ internal class FrameOnboardingViewModel(private val config: OnboardingConfig) : 
             AccountEventScreen.PAYOUT_METHOD,
             detail = AccountEventDetail.QUILTT_PROVIDER
         )
-        // Prefer payment_method_id when the API returns it eagerly; otherwise keep the bank link.
-        val paymentMethodId = bankLink.paymentMethodId
-        if (!paymentMethodId.isNullOrBlank()) {
-            val last4 = bankLink.lastFour.orEmpty()
-            _savedPayoutMethods.value += PaymentMethodSummary(
-                id = paymentMethodId,
-                brand = "BANK",
-                last4 = last4,
-                exp = ""
-            )
-            electAddedPayoutMethod(paymentMethodId)
-            return
-        }
+        // Do not add the bank-link id to saved payout methods — elect would treat it as a
+        // payment-method id. Select screens use selectedBankLinkId for Continue enablement.
         _onboardingData.update {
             it.copy(selectedBankLinkId = bankLinkId, selectedPayoutMethodId = null)
         }

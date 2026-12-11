@@ -14,8 +14,8 @@ sealed class QuilttConnectorResult {
     /**
      * Connector finished and `POST /bank_links` returned a bank link.
      *
-     * [bankLink.paymentMethodId] is usually null until FRA-8547 attach. Callers continue with
-     * [bankLink.id]; do not client-poll or client-elect (FRA-8602 elects on the backend).
+     * [bankLink]'s `paymentMethodId` is usually null until the backend attaches the ACH method.
+     * Callers continue with the bank-link id; do not client-poll or client-elect.
      */
     data class Success(
         /** Pending or verified bank link from create. */
@@ -53,9 +53,9 @@ data class QuilttSessionToLaunch(
 /**
  * Manages Quiltt first-link: session → Connector (connect mode) → `POST /bank_links`.
  *
- * Matches frame-js FRA-8537: no client polling and no client elect after create. Pending
- * [BankLinkObjects.BankLink] is enough to continue; FRA-8547 attach and FRA-8602 elect run
- * on the backend. Reconnect (session `connection_id`, skip create) is FRA-8548.
+ * No client polling and no client elect after create. A pending [BankLinkObjects.BankLink] is
+ * enough to continue; the backend attaches the payment method and elects payout when needed.
+ * Reconnect (session `connection_id`, skip create) is a separate flow.
  *
  * Usage:
  *  1. Call [startSession]. Observe [sessionToLaunch] — when non-null, show the Connector UI.
@@ -90,7 +90,7 @@ class QuilttConnectorService(
         if (_isConnecting.value || _sessionToLaunch.value != null) return
         _isConnecting.value = true
         _result.value = null
-        // First-link only (FRA-8536): omit bank_link so connection_id stays null.
+        // First-link only: omit bank_link so connection_id stays null.
         val (session, err) = AccountsAPI.createBankLinkSession(accountId, bankLinkId = null)
         if (err?.isBankLinkingUnavailable == true) {
             _isConnecting.value = false
@@ -184,7 +184,7 @@ class QuilttConnectorService(
     companion object {
         /**
          * HTTPS App Link merchants must register for Quiltt OAuth redirects.
-         * Override per-app when presenting the Connector (see Quiltt Android docs).
+         * Override via [com.framepayments.frameonboarding.classes.OnboardingConfig.bankLinkAppLauncherUrl].
          */
         const val DEFAULT_APP_LAUNCHER_URL: String = "https://framepayments.com/bank-link-return"
     }

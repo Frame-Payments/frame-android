@@ -118,12 +118,7 @@ internal fun OnboardingScreenRouter(
                 primaryId = primaryPayoutMethodId,
                 isLoading = isPerformingAction,
                 onSelect = { viewModel.onPayoutMethodSelected(it) },
-                onAddPayout = {
-                    if (!isPerformingAction) {
-                        viewModel.clearPendingBankLinkSelection()
-                        viewModel.moveNext()
-                    }
-                },
+                onAddPayout = { if (!isPerformingAction) viewModel.moveNext() },
                 onBack = { if (!isPerformingAction) viewModel.moveBack() },
                 onContinue = {
                     viewModel.electSelectedPayoutMethod {

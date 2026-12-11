@@ -26,8 +26,9 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  *
  * Lists the account's saved ACH payout methods and lets the applicant add a new one.
  *
- * Adding a new bank returns to the list with it selected; Continue elects the chosen method as the
- * account's primary payout destination, and [FrameResult.Completed] is reported only after that.
+ * Adding via Plaid or manual entry returns to the list with the payment method selected; Continue
+ * elects it as the primary payout destination. Adding via Quiltt stores a pending bank-link id
+ * (no client elect); Continue completes with that bank-link id.
  *
  * @param accountId The Frame account ID whose payout method is being selected.
  * @param clientSecret The onboarding-session token (`onb_sess_…`) or payout-session token
@@ -36,8 +37,8 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  * @param payoutMethods ACH methods fetched on the host backend. When null, saved banks are loaded
  *   with [clientSecret].
  * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled. On
- *   [FrameResult.Completed] the id is the elected payout method. When null, system Back on the
- *   selection screen is left to the host.
+ *   [FrameResult.Completed] the id is an elected payment-method id or a pending bank-link id
+ *   (Quiltt). When null, system Back on the selection screen is left to the host.
  */
 @Composable
 fun FrameSelectPayoutMethodView(
@@ -135,7 +136,6 @@ fun FrameSelectPayoutMethodView(
                     onAddPayout = {
                         selectedIdWhenAddOpened = onboardingData.selectedPayoutMethodId
                             ?: onboardingData.selectedBankLinkId
-                        viewModel.clearPendingBankLinkSelection()
                         showAddPayout = true
                     },
                     onBack = { finish(FrameResult.Cancelled) },
