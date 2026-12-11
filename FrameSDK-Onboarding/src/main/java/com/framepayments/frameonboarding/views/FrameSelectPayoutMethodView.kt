@@ -100,7 +100,7 @@ fun FrameSelectPayoutMethodView(
     // The selection when Add opened; only a different id afterwards means a bank was added.
     var selectedIdWhenAddOpened by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(accountId, clientSecret) {
+    LaunchedEffect(viewModel) {
         viewModel.loadSavedPaymentMethods(payoutMethods)
         viewModel.launchCheckExistingAccount(updateCapabilities = false)
     }
