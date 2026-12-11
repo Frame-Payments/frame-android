@@ -867,7 +867,7 @@ Core SDK: networking for every Frame API resource, account events, Sonar fraud s
 | `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?>` | [44](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L44) |
 | `BankLinksAPI.retrieve` | fun | `fun retrieve(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?> =` | [58](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L58) |
 | `BankLinksAPI.createBankLink` | fun | `fun createBankLink( request: BankLinkRequests.CreateBankLinkRequest, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [107](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L107) |
-| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith( bankLinkId: String, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [123](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L123) |
+| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith( bankLinkId: String, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [128](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L128) |
 
 </details>
 
@@ -4163,7 +4163,7 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, onResult: ((FrameResult) -> Unit)? = null )` | [42](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L42) |
+| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, bankLinkAppLauncherUrl: String = com.framepayments.frameonboarding.quiltt.QuilttConnecto…` | [44](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L44) |
 
 </details>
 
@@ -4183,7 +4183,7 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameSelectPayoutMethodView` | fun | `fun FrameSelectPayoutMethodView( accountId: String, clientSecret: String, payoutMethods: List<FrameObjects.PaymentMethod>? = null, onResult: ((FrameResult) -> …` | [44](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt#L44) |
+| `FrameSelectPayoutMethodView` | fun | `fun FrameSelectPayoutMethodView( accountId: String, clientSecret: String, payoutMethods: List<FrameObjects.PaymentMethod>? = null, bankLinkAppLauncherUrl: Stri…` | [46](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt#L46) |
 
 </details>
 

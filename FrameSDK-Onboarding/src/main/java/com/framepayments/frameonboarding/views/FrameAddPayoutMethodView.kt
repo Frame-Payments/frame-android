@@ -34,6 +34,8 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  * @param clientSecret The onboarding-session token (`onb_sess_…`) or payout-session token
  *   (`pyt_sess_…`) minted by your server and handed to your app. Required. While this screen is
  *   presented every request authenticates with this token, scoping it to a single account.
+ * @param bankLinkAppLauncherUrl HTTPS App Link for Quiltt OAuth redirects. Defaults to
+ *   [com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL].
  * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled. When
  *   null, system Back is left to the host. [FrameResult.Completed.id] is a payment-method id
  *   (Plaid / manual) or a pending bank-link id (Quiltt).
@@ -42,13 +44,21 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
 fun FrameAddPayoutMethodView(
     accountId: String,
     clientSecret: String,
+    bankLinkAppLauncherUrl: String =
+        com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL,
     onResult: ((FrameResult) -> Unit)? = null
 ) {
-    // Keyed on accountId/clientSecret: a keyless remember would keep the first VM instance (and
-    // its captured OnboardingConfig) across a recomposition that passes a different account,
-    // silently continuing to operate on the old one.
-    val viewModel = remember(accountId, clientSecret) {
-        FrameOnboardingViewModel(OnboardingConfig(accountId = accountId, clientSecret = clientSecret))
+    // Keyed on accountId/clientSecret/launcher: a keyless remember would keep the first VM
+    // instance (and its captured OnboardingConfig) across a recomposition that passes a different
+    // account, silently continuing to operate on the old one.
+    val viewModel = remember(accountId, clientSecret, bankLinkAppLauncherUrl) {
+        FrameOnboardingViewModel(
+            OnboardingConfig(
+                accountId = accountId,
+                clientSecret = clientSecret,
+                bankLinkAppLauncherUrl = bankLinkAppLauncherUrl
+            )
+        )
     }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     val snackbarHostState = remember { SnackbarHostState() }

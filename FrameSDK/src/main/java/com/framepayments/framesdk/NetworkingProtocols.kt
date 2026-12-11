@@ -169,7 +169,7 @@ sealed class NetworkingError : Exception() {
                 val el = JsonParser.parseString(raw)
                 if (!el.isJsonObject) return null
                 val code = el.asJsonObject.get("code") ?: return null
-                if (!code.isJsonPrimitive) return null
+                if (!code.isJsonPrimitive || !code.asJsonPrimitive.isString) return null
                 code.asString.takeIf { it.isNotEmpty() }
             } catch (_: Exception) {
                 null

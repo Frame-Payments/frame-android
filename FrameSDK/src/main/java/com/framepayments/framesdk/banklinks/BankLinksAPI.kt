@@ -110,7 +110,12 @@ object BankLinksAPI {
     ) {
         val endpoint = BankLinkEndpoints.CreateBankLink
         FrameNetworking.performDataTaskWithRequest(endpoint, request) { data, error ->
-            completionHandler(data?.let { FrameNetworking.parseResponse<BankLinkObjects.BankLink>(it) }, error)
+            val bankLink = if (error == null) {
+                data?.let { FrameNetworking.parseResponse<BankLinkObjects.BankLink>(it) }
+            } else {
+                null
+            }
+            completionHandler(bankLink, error)
         }
     }
 
@@ -127,7 +132,12 @@ object BankLinksAPI {
         if (bankLinkId.isEmpty()) return completionHandler(null, null)
         val endpoint = BankLinkEndpoints.GetBankLinkWith(bankLinkId)
         FrameNetworking.performDataTask(endpoint) { data, error ->
-            completionHandler(data?.let { FrameNetworking.parseResponse<BankLinkObjects.BankLink>(it) }, error)
+            val bankLink = if (error == null) {
+                data?.let { FrameNetworking.parseResponse<BankLinkObjects.BankLink>(it) }
+            } else {
+                null
+            }
+            completionHandler(bankLink, error)
         }
     }
 
