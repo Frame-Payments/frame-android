@@ -43,7 +43,7 @@ reverse is never true.
 
 ## Public API inventory
 
-**2247 public symbols** across 198 files in 3 modules.
+**2249 public symbols** across 198 files in 3 modules.
 
 | Kind | Count |
 |------|-------|
@@ -54,11 +54,11 @@ reverse is never true.
 | Interfaces | 4 |
 | Objects | 137 |
 | Type aliases | 4 |
-| Functions | 384 |
+| Functions | 386 |
 | Properties (val) | 1127 |
 | Properties (var) | 26 |
 | Enum entries | 161 |
-| **Total** | **2247** |
+| **Total** | **2249** |
 
 ### `FrameSDK` — 1792 public symbols
 
@@ -3586,7 +3586,7 @@ Checkout and cart UI: Compose and XML views, theming, validation, Google Pay, sh
 
 </details>
 
-### `FrameSDK-Onboarding` — 250 public symbols
+### `FrameSDK-Onboarding` — 252 public symbols
 
 Onboarding product: the capability-driven identity/payment verification flow, its screens, and the onboarding-only APIs (3DS, IDV, phone OTP, geocompliance, Plaid, Persona).
 
@@ -4145,7 +4145,7 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 </details>
 
-#### com/framepayments/frameonboarding/views (5)
+#### com/framepayments/frameonboarding/views (7)
 
 <details><summary><code>FrameAddPaymentMethodView.kt</code> — 1 symbols</summary>
 
@@ -4157,13 +4157,14 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 </details>
 
-<details><summary><code>FrameAddPayoutMethodView.kt</code> — 1 symbols</summary>
+<details><summary><code>FrameAddPayoutMethodView.kt</code> — 2 symbols</summary>
 
 [`FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt`](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt)
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, bankLinkAppLauncherUrl: String = com.framepayments.frameonboarding.quiltt.QuilttConnecto…` | [44](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L44) |
+| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, onResult: ((FrameResult) -> Unit)? = null )` | [43](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L43) |
+| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, bankLinkAppLauncherUrl: String, onResult: ((FrameResult) -> Unit)? = null )` | [65](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L65) |
 
 </details>
 
@@ -4177,13 +4178,14 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 </details>
 
-<details><summary><code>FrameSelectPayoutMethodView.kt</code> — 1 symbols</summary>
+<details><summary><code>FrameSelectPayoutMethodView.kt</code> — 2 symbols</summary>
 
 [`FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt`](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt)
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameSelectPayoutMethodView` | fun | `fun FrameSelectPayoutMethodView( accountId: String, clientSecret: String, payoutMethods: List<FrameObjects.PaymentMethod>? = null, bankLinkAppLauncherUrl: Stri…` | [46](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt#L46) |
+| `FrameSelectPayoutMethodView` | fun | `fun FrameSelectPayoutMethodView( accountId: String, clientSecret: String, payoutMethods: List<FrameObjects.PaymentMethod>? = null, onResult: ((FrameResult) -> …` | [45](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt#L45) |
+| `FrameSelectPayoutMethodView` | fun | `fun FrameSelectPayoutMethodView( accountId: String, clientSecret: String, payoutMethods: List<FrameObjects.PaymentMethod>? = null, bankLinkAppLauncherUrl: Stri…` | [71](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameSelectPayoutMethodView.kt#L71) |
 
 </details>
 

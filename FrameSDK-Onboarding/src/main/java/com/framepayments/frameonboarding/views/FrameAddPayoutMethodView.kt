@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.framepayments.frameonboarding.classes.OnboardingConfig
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorService
 import com.framepayments.frameonboarding.viewmodels.FrameOnboardingViewModel
 import com.framepayments.framesdk.FrameNetworking
 import com.framepayments.framesdk.FrameResult
@@ -34,8 +35,6 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  * @param clientSecret The onboarding-session token (`onb_sess_…`) or payout-session token
  *   (`pyt_sess_…`) minted by your server and handed to your app. Required. While this screen is
  *   presented every request authenticates with this token, scoping it to a single account.
- * @param bankLinkAppLauncherUrl HTTPS App Link for Quiltt OAuth redirects. Defaults to
- *   [com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL].
  * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled. When
  *   null, system Back is left to the host. [FrameResult.Completed.id] is a payment-method id
  *   (Plaid / manual) or a pending bank-link id (Quiltt).
@@ -44,8 +43,29 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
 fun FrameAddPayoutMethodView(
     accountId: String,
     clientSecret: String,
-    bankLinkAppLauncherUrl: String =
-        com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL,
+    onResult: ((FrameResult) -> Unit)? = null
+) {
+    FrameAddPayoutMethodView(
+        accountId = accountId,
+        clientSecret = clientSecret,
+        bankLinkAppLauncherUrl = QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL,
+        onResult = onResult
+    )
+}
+
+/**
+ * Standalone add-payout screen with a merchant-hosted Quiltt OAuth App Link.
+ *
+ * @param accountId The Frame account ID the new payout method is attached to.
+ * @param clientSecret The onboarding-session or payout-session token (`onb_sess_…` / `pyt_sess_…`).
+ * @param bankLinkAppLauncherUrl HTTPS App Link for Quiltt OAuth redirects.
+ * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled.
+ */
+@Composable
+fun FrameAddPayoutMethodView(
+    accountId: String,
+    clientSecret: String,
+    bankLinkAppLauncherUrl: String,
     onResult: ((FrameResult) -> Unit)? = null
 ) {
     // Keyed on accountId/clientSecret/launcher: a keyless remember would keep the first VM
