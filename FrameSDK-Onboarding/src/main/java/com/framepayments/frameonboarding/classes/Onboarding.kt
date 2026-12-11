@@ -278,6 +278,9 @@ sealed class OnboardingResult {
  *   and the flow completes immediately after the last capability step.
  * @property accountType Which flow to present. [AccountObjects.AccountType.BUSINESS] requires an
  *   existing business account. Defaults to individual so existing callers stay on that flow.
+ * @property bankLinkAppLauncherUrl HTTPS App Link the Quiltt Connector uses for OAuth bank
+ *   redirects. Merchants must host this URL and declare it in their Android App Links manifest.
+ *   Defaults to [com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL].
  */
 data class OnboardingConfig(
     val accountId: String? = null,
@@ -288,6 +291,8 @@ data class OnboardingConfig(
     val theme: FrameTheme? = null,
     val showIntroScreen: Boolean = false,
     val showCompletionScreen: Boolean = true,
+    val bankLinkAppLauncherUrl: String =
+        com.framepayments.frameonboarding.quiltt.QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL,
 ) {
     init {
         require(clientSecret.isNotBlank()) {
@@ -339,6 +344,12 @@ internal data class OnboardingData(
 
     // Step 3: Payout Methods
     val selectedPayoutMethodId: String? = null,
+    /**
+     * Pending Quiltt bank-link id after Connector success. Continues the payout step without
+     * client elect. Cleared when the customer picks another saved method or completes Plaid /
+     * manual add.
+     */
+    val selectedBankLinkId: String? = null,
 
     // Personal information (collected in UserIdentificationView)
     val firstName: String? = null,

@@ -52,6 +52,7 @@ import com.framepayments.frameonboarding.views.FrameAddPayoutMethodView
 import com.framepayments.frameonboarding.views.FrameSelectPayoutMethodView
 import com.framepayments.frameonboarding.views.OnboardingContainerView
 import com.framepayments.frameonboarding.classes.OnboardingConfig
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorOverlay
 import com.framepayments.framesdk.FrameResult
 import com.framepayments.framesdk_ui.buttons.FrameGooglePayButton
 import com.plaid.link.FastOpenPlaidLink
@@ -96,6 +97,8 @@ fun PlaygroundScreen(
     val isConnectingPlaid by remember(plaidService) {
         plaidService?.isConnecting ?: kotlinx.coroutines.flow.MutableStateFlow(false)
     }.collectAsState()
+    val quilttSession by viewModel.quilttSessionToLaunch.collectAsState()
+    val isConnectingBank by viewModel.isConnectingBank.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val application = context.applicationContext as Application
@@ -167,6 +170,22 @@ fun PlaygroundScreen(
             val handler: PlaidHandler = Plaid.create(application, configuration)
             plaidLauncher.launch(handler)
         }
+    }
+
+    quilttSession?.let { session ->
+        QuilttConnectorOverlay(
+            session = session,
+            onSuccess = { connectionId ->
+                viewModel.clearQuilttSessionToLaunch()
+                viewModel.handleQuilttSuccess(connectionId = connectionId)
+            },
+            onDismissed = {
+                viewModel.onQuilttDismissed()
+            },
+            onError = { message ->
+                viewModel.onQuilttConnectorError(message)
+            }
+        )
     }
 
     if (showOnboarding) {
@@ -492,9 +511,12 @@ fun PlaygroundScreen(
                 showOnboarding = true
             }
             PlaygroundButton(
-                text = if (isConnectingPlaid) "Connecting to Plaid…" else "Test Plaid Link",
-                enabled = !isConnectingPlaid,
-                onClick = { viewModel.startPlaidLink() }
+                text = when {
+                    isConnectingBank || isConnectingPlaid -> "Connecting bank…"
+                    else -> "Test Bank Link (Quiltt / Plaid)"
+                },
+                enabled = !isConnectingBank && !isConnectingPlaid,
+                onClick = { viewModel.startBankLink() }
             )
             PlaygroundButton(
                 text = if (isVerifyingIdentity) "Verifying Identity…" else "Test Identity Verification",

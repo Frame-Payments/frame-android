@@ -83,9 +83,13 @@ sealed class PaymentMethodEndpoints : FrameNetworkingEndpoints {
 
     /**
      * Creates an ACH payment method by exchanging a Plaid public token for a connected bank account.
+     *
+     * @deprecated Prefer `BankLinksAPI.createBankLink` after a Quiltt session. Kept for flag-off fallback.
      */
+    @Deprecated("Prefer BankLinksAPI.createBankLink after Quiltt. Kept for bank_linking_unavailable fallback.")
     object ConnectPlaidBankAccount : PaymentMethodEndpoints()
 
+    @Suppress("DEPRECATION")
     override val endpointURL: String
         get() = when (this) {
             is GetPaymentMethods, is CreatePaymentMethod -> "/v1/payment_methods"
@@ -108,6 +112,7 @@ sealed class PaymentMethodEndpoints : FrameNetworkingEndpoints {
                 "/v1/payment_methods/${this.paymentMethodId}/unblock"
         }
 
+    @Suppress("DEPRECATION")
     override val httpMethod: String
         get() = when (this) {
             is CreatePaymentMethod, is AttachPaymentMethodWith, is DetachPaymentMethodWith, is BlockPaymentMethodWith, is UnblockPaymentMethodWith, is ConnectPlaidBankAccount -> "POST"

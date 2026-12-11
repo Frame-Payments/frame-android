@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.framepayments.frameonboarding.classes.OnboardingConfig
+import com.framepayments.frameonboarding.quiltt.QuilttConnectorService
 import com.framepayments.frameonboarding.viewmodels.FrameOnboardingViewModel
 import com.framepayments.framesdk.FrameNetworking
 import com.framepayments.framesdk.FrameObjects
@@ -26,8 +27,9 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  *
  * Lists the account's saved ACH payout methods and lets the applicant add a new one.
  *
- * Adding a new bank returns to the list with it selected; Continue elects the chosen method as the
- * account's primary payout destination, and [FrameResult.Completed] is reported only after that.
+ * Adding via Plaid or manual entry returns to the list with the payment method selected; Continue
+ * elects it as the primary payout destination. Adding via Quiltt stores a pending bank-link id
+ * (no client elect); Continue completes with that bank-link id.
  *
  * @param accountId The Frame account ID whose payout method is being selected.
  * @param clientSecret The onboarding-session token (`onb_sess_…`) or payout-session token
@@ -36,8 +38,8 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  * @param payoutMethods ACH methods fetched on the host backend. When null, saved banks are loaded
  *   with [clientSecret].
  * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled. On
- *   [FrameResult.Completed] the id is the elected payout method. When null, system Back on the
- *   selection screen is left to the host.
+ *   [FrameResult.Completed] the id is an elected payment-method id or a pending bank-link id
+ *   (Quiltt). When null, system Back on the selection screen is left to the host.
  */
 @Composable
 fun FrameSelectPayoutMethodView(
@@ -46,11 +48,44 @@ fun FrameSelectPayoutMethodView(
     payoutMethods: List<FrameObjects.PaymentMethod>? = null,
     onResult: ((FrameResult) -> Unit)? = null
 ) {
-    // Keyed on accountId/clientSecret: a keyless remember would keep the first VM instance (and
-    // its captured OnboardingConfig) across a recomposition that passes a different account,
-    // silently continuing to operate on the old one.
-    val viewModel = remember(accountId, clientSecret) {
-        FrameOnboardingViewModel(OnboardingConfig(accountId = accountId, clientSecret = clientSecret))
+    FrameSelectPayoutMethodView(
+        accountId = accountId,
+        clientSecret = clientSecret,
+        payoutMethods = payoutMethods,
+        bankLinkAppLauncherUrl = QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL,
+        onResult = onResult
+    )
+}
+
+/**
+ * Standalone select-payout screen with a merchant-hosted Quiltt OAuth App Link.
+ *
+ * @param accountId The Frame account ID whose payout method is being selected.
+ * @param clientSecret The onboarding-session or payout-session token (`onb_sess_…` / `pyt_sess_…`).
+ * @param payoutMethods ACH methods fetched on the host backend. When null, saved banks are loaded
+ *   with [clientSecret].
+ * @param bankLinkAppLauncherUrl HTTPS App Link for Quiltt OAuth redirects.
+ * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled.
+ */
+@Composable
+fun FrameSelectPayoutMethodView(
+    accountId: String,
+    clientSecret: String,
+    payoutMethods: List<FrameObjects.PaymentMethod>? = null,
+    bankLinkAppLauncherUrl: String,
+    onResult: ((FrameResult) -> Unit)? = null
+) {
+    // Keyed on accountId/clientSecret/launcher: a keyless remember would keep the first VM
+    // instance (and its captured OnboardingConfig) across a recomposition that passes a different
+    // account, silently continuing to operate on the old one.
+    val viewModel = remember(accountId, clientSecret, bankLinkAppLauncherUrl) {
+        FrameOnboardingViewModel(
+            OnboardingConfig(
+                accountId = accountId,
+                clientSecret = clientSecret,
+                bankLinkAppLauncherUrl = bankLinkAppLauncherUrl
+            )
+        )
     }
     DisposableEffect(viewModel) { onDispose { viewModel.close() } }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -65,7 +100,7 @@ fun FrameSelectPayoutMethodView(
     // The selection when Add opened; only a different id afterwards means a bank was added.
     var selectedIdWhenAddOpened by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(accountId, clientSecret) {
+    LaunchedEffect(viewModel) {
         viewModel.loadSavedPaymentMethods(payoutMethods)
         viewModel.launchCheckExistingAccount(updateCapabilities = false)
     }
@@ -86,8 +121,12 @@ fun FrameSelectPayoutMethodView(
         viewModel.clearUserErrorMessage()
     }
 
-    LaunchedEffect(showAddPayout, onboardingData.selectedPayoutMethodId) {
-        val id = onboardingData.selectedPayoutMethodId
+    LaunchedEffect(
+        showAddPayout,
+        onboardingData.selectedPayoutMethodId,
+        onboardingData.selectedBankLinkId
+    ) {
+        val id = onboardingData.selectedPayoutMethodId ?: onboardingData.selectedBankLinkId
         if (showAddPayout && id != null && id != selectedIdWhenAddOpened) {
             showAddPayout = false
         }
@@ -121,7 +160,8 @@ fun FrameSelectPayoutMethodView(
             } else {
                 SelectPayoutMethodScreen(
                     savedMethods = savedPayoutMethods,
-                    selectedId = onboardingData.selectedPayoutMethodId,
+                    selectedId = onboardingData.selectedPayoutMethodId
+                        ?: onboardingData.selectedBankLinkId,
                     primaryId = primaryPayoutMethodId,
                     isLoading = isPerformingAction,
                     // Selecting only selects — the flow completes on Continue, so the applicant
@@ -129,6 +169,7 @@ fun FrameSelectPayoutMethodView(
                     onSelect = { id -> viewModel.onPayoutMethodSelected(id) },
                     onAddPayout = {
                         selectedIdWhenAddOpened = onboardingData.selectedPayoutMethodId
+                            ?: onboardingData.selectedBankLinkId
                         showAddPayout = true
                     },
                     onBack = { finish(FrameResult.Cancelled) },

@@ -35,7 +35,23 @@ sealed class AccountEndpoints : FrameNetworkingEndpoints {
     data class RestrictAccount(val accountId: String) : AccountEndpoints()
     /** Endpoint for removing a restriction from an account. */
     data class UnrestrictAccount(val accountId: String) : AccountEndpoints()
-    /** Endpoint for obtaining a Plaid Link token for an account. */
+    /**
+     * `GET /v1/accounts/{id}/bank_link_session`: Quiltt Connector session for bank linking.
+     *
+     * @property accountId Frame account id.
+     * @property bankLinkId Optional existing bank-link id for reconnect mode.
+     */
+    data class GetBankLinkSession(
+        val accountId: String,
+        val bankLinkId: String? = null
+    ) : AccountEndpoints()
+
+    /**
+     * Endpoint for obtaining a Plaid Link token for an account.
+     *
+     * @deprecated Prefer [GetBankLinkSession]. Kept for Quiltt flag-off fallback.
+     */
+    @Deprecated("Prefer GetBankLinkSession for Quiltt Connector. Kept for bank_linking_unavailable fallback.")
     data class GetPlaidLinkToken(val accountId: String, val androidPackageName: String) : AccountEndpoints()
     /** Endpoint for initiating a phone verification for an account. */
     data class CreatePhoneVerification(val accountId: String) : AccountEndpoints()
@@ -44,6 +60,7 @@ sealed class AccountEndpoints : FrameNetworkingEndpoints {
     /** `POST /v1/accounts/{id}/elect_payout_method`: makes a payment method the account's payout destination. */
     data class ElectPayoutMethod(val accountId: String) : AccountEndpoints()
 
+    @Suppress("DEPRECATION")
     override val endpointURL: String
         get() = when (this) {
             is CreateAccount, is GetAccounts -> "/v1/accounts"
@@ -53,6 +70,7 @@ sealed class AccountEndpoints : FrameNetworkingEndpoints {
             is SearchAccounts -> "/v1/accounts/search"
             is RestrictAccount -> "/v1/accounts/${this.accountId}/restrict"
             is UnrestrictAccount -> "/v1/accounts/${this.accountId}/unrestrict"
+            is GetBankLinkSession -> "/v1/accounts/${this.accountId}/bank_link_session"
             is GetPlaidLinkToken -> "/v1/accounts/${this.accountId}/plaid_link_token"
             is CreatePhoneVerification -> "/v1/accounts/${this.accountId}/phone_verifications"
             is ConfirmPhoneVerification -> "/v1/accounts/${this.accountId}/phone_verifications/${this.verificationId}/confirm"
@@ -68,6 +86,7 @@ sealed class AccountEndpoints : FrameNetworkingEndpoints {
             else -> "GET"
         }
 
+    @Suppress("DEPRECATION")
     override val queryItems: List<QueryItem>?
         get() = when (this) {
             is GetAccounts -> {
@@ -90,6 +109,7 @@ sealed class AccountEndpoints : FrameNetworkingEndpoints {
                 createdAfter?.let { items.add(QueryItem("created_after", it)) }
                 items
             }
+            is GetBankLinkSession -> bankLinkId?.let { listOf(QueryItem("bank_link", it)) }
             is GetPlaidLinkToken -> listOf(QueryItem("android_package_name", androidPackageName))
             else -> null
         }

@@ -109,9 +109,12 @@ internal fun OnboardingScreenRouter(
             LaunchedEffect(Unit) { viewModel.loadSavedPaymentMethods() }
             val primaryPayoutMethodId by viewModel.primaryPayoutMethodId.collectAsState()
             val isPerformingAction by viewModel.isPerformingAction.collectAsState()
+            // Quiltt pending bank link counts as a selection (no payment method yet).
+            val selectedId = onboardingData.selectedPayoutMethodId
+                ?: onboardingData.selectedBankLinkId
             SelectPayoutMethodScreen(
                 savedMethods = savedPayoutMethods,
-                selectedId = onboardingData.selectedPayoutMethodId,
+                selectedId = selectedId,
                 primaryId = primaryPayoutMethodId,
                 isLoading = isPerformingAction,
                 onSelect = { viewModel.onPayoutMethodSelected(it) },
