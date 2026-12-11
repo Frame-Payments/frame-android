@@ -221,14 +221,15 @@ object AccountsAPI {
     /**
      * Creates a Quiltt Connector bank-link session for the account.
      *
-     * Omit [bankLinkId] to link a new bank. Pass a bank-link id to reconnect.
+     * Omit [bankLinkId] for a new link (FRA-8536 onboarding). Pass a bank-link id to reconnect
+     * (FRA-8548); onboarding first-link does not pass it.
      *
      * Auth: default bearer (secret / `onb_sess_` / `pyt_sess_`). A publishable key is rejected.
      * When Quiltt is flagged off the API returns `422` with `code: bank_linking_unavailable`
      * ([NetworkingError.isBankLinkingUnavailable]); fall back to [getPlaidLinkToken].
      *
      * @param accountId The ID of the account.
-     * @param bankLinkId Optional existing bank-link id for reconnect mode.
+     * @param bankLinkId Optional existing bank-link id for reconnect mode (FRA-8548).
      * @return A pair of the [AccountResponses.BankLinkSessionResponse] and any [NetworkingError].
      */
     suspend fun createBankLinkSession(

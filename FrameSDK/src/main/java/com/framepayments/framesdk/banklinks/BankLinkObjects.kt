@@ -8,8 +8,9 @@ object BankLinkObjects {
     /**
      * Status of a [BankLink] as returned by `POST` / `GET /v1/bank_links`.
      *
-     * `PENDING` means the Connector finished but FRA-8547 attach has not yet set
-     * [BankLink.paymentMethodId]. `VERIFIED` means a payment method exists.
+     * `PENDING` means the Connector finished; FRA-8547 attach has not yet set
+     * [BankLink.paymentMethodId]. `VERIFIED` means a payment method exists. Onboarding
+     * continues with a pending link (no client poll).
      */
     enum class BankLinkStatus {
         /** Connector finished; payment method not attached yet. */
@@ -22,7 +23,7 @@ object BankLinkObjects {
      * A bank an account linked through the Quiltt Connector. Holds no account numbers.
      *
      * Once the bank is verified and numbers are fetched (FRA-8547), Frame creates the ACH
-     * payment method and sets [paymentMethodId].
+     * payment method and sets [paymentMethodId]. Clients may continue with a pending link.
      *
      * @property id Unique bank-link identifier.
      * @property objectType Always `"bank_link"`.

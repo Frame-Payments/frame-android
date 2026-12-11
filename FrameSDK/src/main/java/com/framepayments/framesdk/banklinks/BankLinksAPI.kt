@@ -9,23 +9,18 @@ import kotlinx.coroutines.delay
  *
  * Auth: default bearer (secret key, `onb_sess_`, or `pyt_sess_`). A publishable key is rejected.
  *
- * ## Open decision (FRA-8536 / FRA-8547)
- *
- * `POST /v1/bank_links` returns a pending bank link with [BankLinkObjects.BankLink.paymentMethodId]
- * null. FRA-8547 (GrailPay attach) is what sets that field. Same approach as frame-js (FRA-8537):
- * [waitForPaymentMethod] polls until it is set (timeout + clear error). Until attach ships (or the
- * backend changes), Quiltt connect will time out on poll where attach is not live.
- *
- * Leave open: ship polling now vs wait for attach vs soft-pending without electing payout.
- * This SDK ships polling now (matching frame-js).
+ * Onboarding (FRA-8536 / frame-js FRA-8537) continues after [createBankLink] with a pending
+ * bank link — no client polling and no client elect. FRA-8547 attach sets
+ * [BankLinkObjects.BankLink.paymentMethodId]; FRA-8602 elects payout when none is set.
+ * [waitForPaymentMethod] remains for callers that explicitly need to wait; onboarding does not.
  */
 object BankLinksAPI {
 
     /**
      * Records a bank the account linked, from the connection id the Connector returns on exit.
      *
-     * Returns a pending bank link with no payment method yet. Poll with [waitForPaymentMethod]
-     * (or [getBankLinkWith]) until [BankLinkObjects.BankLink.paymentMethodId] is set.
+     * Returns a pending bank link with no payment method yet. Onboarding continues with the
+     * bank-link id; do not require [BankLinkObjects.BankLink.paymentMethodId] before proceeding.
      *
      * When the feature flag is off the API returns `422` with `code: bank_linking_unavailable`.
      * Callers should fall back to Plaid — see [NetworkingError.isBankLinkingUnavailable].
@@ -69,9 +64,8 @@ object BankLinksAPI {
      * Polls [getBankLinkWith] until [BankLinkObjects.BankLink.paymentMethodId] is set, or until
      * [timeoutMs] elapses.
      *
-     * Open decision (FRA-8536): until FRA-8547 attach is live, this times out in environments
-     * where verification does not create a payment method. Callers should surface a clear error
-     * (see the default message) rather than treating a pending link as electable.
+     * Not used by the onboarding happy path (FRA-8536): continue with a pending bank link after
+     * create. Kept for callers that explicitly need to wait for FRA-8547 attach.
      *
      * @param bankLinkId The bank-link identifier returned by [createBankLink].
      * @param timeoutMs Max time to wait. Default 60s.
@@ -138,14 +132,14 @@ object BankLinksAPI {
         }
     }
 
-    /** Default poll timeout matching frame-js `waitForBankLinkPaymentMethod` (60s). */
+    /** Default poll timeout for [waitForPaymentMethod] (60s). */
     const val DEFAULT_POLL_TIMEOUT_MS: Long = 60_000L
 
-    /** Default poll interval matching frame-js (2s). */
+    /** Default poll interval for [waitForPaymentMethod] (2s). */
     const val DEFAULT_POLL_INTERVAL_MS: Long = 2_000L
 
     /**
-     * Clear error when polling times out before FRA-8547 sets `payment_method_id`.
+     * Clear error when [waitForPaymentMethod] times out before FRA-8547 sets `payment_method_id`.
      */
     const val PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE: String =
         "Your bank was linked, but verification is still pending. Please try again in a moment."

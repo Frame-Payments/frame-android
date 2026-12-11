@@ -43,7 +43,7 @@ reverse is never true.
 
 ## Public API inventory
 
-**2253 public symbols** across 198 files in 3 modules.
+**2250 public symbols** across 198 files in 3 modules.
 
 | Kind | Count |
 |------|-------|
@@ -55,10 +55,10 @@ reverse is never true.
 | Objects | 137 |
 | Type aliases | 4 |
 | Functions | 385 |
-| Properties (val) | 1132 |
+| Properties (val) | 1129 |
 | Properties (var) | 26 |
 | Enum entries | 161 |
-| **Total** | **2253** |
+| **Total** | **2250** |
 
 ### `FrameSDK` — 1796 public symbols
 
@@ -227,17 +227,17 @@ Core SDK: networking for every Frame API resource, account events, Sonar fraud s
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameResult` | sealed class | `sealed class FrameResult` | [14](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L14) |
-| `FrameResult.Completed` | data class | `data class Completed(val id: String) : FrameResult()` | [16](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L16) |
-| `FrameResult.Cancelled` | object | `object Cancelled : FrameResult()` | [19](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L19) |
-| `FrameResult.Failed` | data class | `data class Failed(val error: Throwable) : FrameResult()` | [26](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L26) |
-| `FrameConfigurationError` | class | `class FrameConfigurationError(message: String) : RuntimeException(message)` | [35](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L35) |
-| `FrameCheckoutError` | sealed class | `sealed class FrameCheckoutError(message: String) : Exception(message)` | [38](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L38) |
-| `FrameCheckoutError.Declined` | class | `class Declined(` | [40](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L40) |
-| `FrameCheckoutError.Declined.cardholderMessage` | val | `val cardholderMessage: String?` | [42](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L42) |
-| `FrameCheckoutError.Unresolved` | class | `class Unresolved : FrameCheckoutError( )` | [46](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L46) |
-| `FrameCheckoutError.ThreeDSecureUnavailable` | class | `class ThreeDSecureUnavailable : FrameCheckoutError( )` | [49](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L49) |
-| `FrameCheckoutError.toastMessage` | fun | `fun toastMessage(): String =` | [52](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L52) |
+| `FrameResult` | sealed class | `sealed class FrameResult` | [16](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L16) |
+| `FrameResult.Completed` | data class | `data class Completed(val id: String) : FrameResult()` | [18](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L18) |
+| `FrameResult.Cancelled` | object | `object Cancelled : FrameResult()` | [21](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L21) |
+| `FrameResult.Failed` | data class | `data class Failed(val error: Throwable) : FrameResult()` | [28](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L28) |
+| `FrameConfigurationError` | class | `class FrameConfigurationError(message: String) : RuntimeException(message)` | [37](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L37) |
+| `FrameCheckoutError` | sealed class | `sealed class FrameCheckoutError(message: String) : Exception(message)` | [40](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L40) |
+| `FrameCheckoutError.Declined` | class | `class Declined(` | [42](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L42) |
+| `FrameCheckoutError.Declined.cardholderMessage` | val | `val cardholderMessage: String?` | [44](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L44) |
+| `FrameCheckoutError.Unresolved` | class | `class Unresolved : FrameCheckoutError( )` | [48](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L48) |
+| `FrameCheckoutError.ThreeDSecureUnavailable` | class | `class ThreeDSecureUnavailable : FrameCheckoutError( )` | [51](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L51) |
+| `FrameCheckoutError.toastMessage` | fun | `fun toastMessage(): String =` | [54](FrameSDK/src/main/java/com/framepayments/framesdk/FrameResult.kt#L54) |
 
 </details>
 
@@ -758,22 +758,22 @@ Core SDK: networking for every Frame API resource, account events, Sonar fraud s
 | `AccountsAPI.unrestrictAccount` | fun | `fun unrestrictAccount(accountId: String): Pair<AccountObjects.Account?, NetworkingError?>` | [186](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L186) |
 | `AccountsAPI.createPhoneVerification` | fun | `fun createPhoneVerification(accountId: String): Pair<AccountObjects.PhoneVerification?, NetworkingError?>` | [199](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L199) |
 | `AccountsAPI.confirmPhoneVerification` | fun | `fun confirmPhoneVerification(accountId: String, verificationId: String, request: AccountRequests.ConfirmPhoneVerificationRequest): Pair<AccountObjects.PhoneVer…` | [214](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L214) |
-| `AccountsAPI.createBankLinkSession` | fun | `fun createBankLinkSession( accountId: String, bankLinkId: String? = null ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?>` | [234](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L234) |
-| `AccountsAPI.getBankLinkSession` | fun | `fun getBankLinkSession( accountId: String, bankLinkId: String? = null ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?> =` | [252](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L252) |
-| `AccountsAPI.getPlaidLinkToken` | fun | `fun getPlaidLinkToken(accountId: String): Pair<AccountResponses.PlaidLinkTokenResponse?, NetworkingError?>` | [269](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L269) |
-| `AccountsAPI.createAccount` | fun | `fun createAccount(request: AccountRequests.CreateAccountRequest, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [286](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L286) |
-| `AccountsAPI.updateAccount` | fun | `fun updateAccount(accountId: String, request: AccountRequests.UpdateAccountRequest, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [310](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L310) |
-| `AccountsAPI.getAccounts` | fun | `fun getAccounts( status: AccountObjects.AccountStatus? = null, type: AccountObjects.AccountType? = null, externalId: String? = null, includeDisabled: Boolean =…` | [329](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L329) |
-| `AccountsAPI.getAccountWith` | fun | `fun getAccountWith(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [350](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L350) |
-| `AccountsAPI.deleteAccountWith` | fun | `fun deleteAccountWith(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [378](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L378) |
-| `AccountsAPI.searchAccounts` | fun | `fun searchAccounts( email: String? = null, externalId: String? = null, type: AccountObjects.AccountType? = null, status: AccountObjects.AccountStatus? = null, …` | [397](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L397) |
-| `AccountsAPI.restrictAccount` | fun | `fun restrictAccount(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [421](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L421) |
-| `AccountsAPI.unrestrictAccount` | fun | `fun unrestrictAccount(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [435](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L435) |
-| `AccountsAPI.createPhoneVerification` | fun | `fun createPhoneVerification(accountId: String, completionHandler: (AccountObjects.PhoneVerification?, NetworkingError?) -> Unit)` | [449](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L449) |
-| `AccountsAPI.confirmPhoneVerification` | fun | `fun confirmPhoneVerification(accountId: String, verificationId: String, request: AccountRequests.ConfirmPhoneVerificationRequest, completionHandler: (AccountOb…` | [465](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L465) |
-| `AccountsAPI.createBankLinkSession` | fun | `fun createBankLinkSession( accountId: String, bankLinkId: String? = null, completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> U…` | [480](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L480) |
-| `AccountsAPI.getBankLinkSession` | fun | `fun getBankLinkSession( accountId: String, bankLinkId: String? = null, completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> Unit…` | [499](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L499) |
-| `AccountsAPI.getPlaidLinkToken` | fun | `fun getPlaidLinkToken(accountId: String, completionHandler: (AccountResponses.PlaidLinkTokenResponse?, NetworkingError?) -> Unit)` | [516](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L516) |
+| `AccountsAPI.createBankLinkSession` | fun | `fun createBankLinkSession( accountId: String, bankLinkId: String? = null ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?>` | [235](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L235) |
+| `AccountsAPI.getBankLinkSession` | fun | `fun getBankLinkSession( accountId: String, bankLinkId: String? = null ): Pair<AccountResponses.BankLinkSessionResponse?, NetworkingError?> =` | [253](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L253) |
+| `AccountsAPI.getPlaidLinkToken` | fun | `fun getPlaidLinkToken(accountId: String): Pair<AccountResponses.PlaidLinkTokenResponse?, NetworkingError?>` | [270](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L270) |
+| `AccountsAPI.createAccount` | fun | `fun createAccount(request: AccountRequests.CreateAccountRequest, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [287](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L287) |
+| `AccountsAPI.updateAccount` | fun | `fun updateAccount(accountId: String, request: AccountRequests.UpdateAccountRequest, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [311](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L311) |
+| `AccountsAPI.getAccounts` | fun | `fun getAccounts( status: AccountObjects.AccountStatus? = null, type: AccountObjects.AccountType? = null, externalId: String? = null, includeDisabled: Boolean =…` | [330](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L330) |
+| `AccountsAPI.getAccountWith` | fun | `fun getAccountWith(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [351](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L351) |
+| `AccountsAPI.deleteAccountWith` | fun | `fun deleteAccountWith(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [379](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L379) |
+| `AccountsAPI.searchAccounts` | fun | `fun searchAccounts( email: String? = null, externalId: String? = null, type: AccountObjects.AccountType? = null, status: AccountObjects.AccountStatus? = null, …` | [398](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L398) |
+| `AccountsAPI.restrictAccount` | fun | `fun restrictAccount(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [422](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L422) |
+| `AccountsAPI.unrestrictAccount` | fun | `fun unrestrictAccount(accountId: String, completionHandler: (AccountObjects.Account?, NetworkingError?) -> Unit)` | [436](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L436) |
+| `AccountsAPI.createPhoneVerification` | fun | `fun createPhoneVerification(accountId: String, completionHandler: (AccountObjects.PhoneVerification?, NetworkingError?) -> Unit)` | [450](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L450) |
+| `AccountsAPI.confirmPhoneVerification` | fun | `fun confirmPhoneVerification(accountId: String, verificationId: String, request: AccountRequests.ConfirmPhoneVerificationRequest, completionHandler: (AccountOb…` | [466](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L466) |
+| `AccountsAPI.createBankLinkSession` | fun | `fun createBankLinkSession( accountId: String, bankLinkId: String? = null, completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> U…` | [481](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L481) |
+| `AccountsAPI.getBankLinkSession` | fun | `fun getBankLinkSession( accountId: String, bankLinkId: String? = null, completionHandler: (AccountResponses.BankLinkSessionResponse?, NetworkingError?) -> Unit…` | [500](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L500) |
+| `AccountsAPI.getPlaidLinkToken` | fun | `fun getPlaidLinkToken(accountId: String, completionHandler: (AccountResponses.PlaidLinkTokenResponse?, NetworkingError?) -> Unit)` | [517](FrameSDK/src/main/java/com/framepayments/framesdk/accounts/AccountsAPI.kt#L517) |
 
 </details>
 
@@ -828,18 +828,18 @@ Core SDK: networking for every Frame API resource, account events, Sonar fraud s
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
 | `BankLinkObjects` | object | `object BankLinkObjects` | [6](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L6) |
-| `BankLinkObjects.BankLinkStatus` | enum | `enum BankLinkStatus` | [14](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L14) |
-| `BankLinkObjects.BankLink` | data class | `data class BankLink(` | [38](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L38) |
-| `BankLinkObjects.BankLink.id` | val | `val id: String? = null,` | [39](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L39) |
-| `BankLinkObjects.BankLink.objectType` | val | `val objectType: String? = null,` | [40](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L40) |
-| `BankLinkObjects.BankLink.accountId` | val | `val accountId: String? = null,` | [41](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L41) |
-| `BankLinkObjects.BankLink.paymentMethodId` | val | `val paymentMethodId: String? = null,` | [42](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L42) |
-| `BankLinkObjects.BankLink.status` | val | `val status: BankLinkStatus? = null,` | [43](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L43) |
-| `BankLinkObjects.BankLink.institutionName` | val | `val institutionName: String? = null,` | [44](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L44) |
-| `BankLinkObjects.BankLink.lastFour` | val | `val lastFour: String? = null,` | [45](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L45) |
-| `BankLinkObjects.BankLink.created` | val | `val created: Long? = null,` | [46](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L46) |
-| `BankLinkObjects.BankLink.updated` | val | `val updated: Long? = null,` | [47](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L47) |
-| `BankLinkObjects.BankLink.livemode` | val | `val livemode: Boolean? = null` | [48](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L48) |
+| `BankLinkObjects.BankLinkStatus` | enum | `enum BankLinkStatus` | [15](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L15) |
+| `BankLinkObjects.BankLink` | data class | `data class BankLink(` | [39](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L39) |
+| `BankLinkObjects.BankLink.id` | val | `val id: String? = null,` | [40](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L40) |
+| `BankLinkObjects.BankLink.objectType` | val | `val objectType: String? = null,` | [41](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L41) |
+| `BankLinkObjects.BankLink.accountId` | val | `val accountId: String? = null,` | [42](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L42) |
+| `BankLinkObjects.BankLink.paymentMethodId` | val | `val paymentMethodId: String? = null,` | [43](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L43) |
+| `BankLinkObjects.BankLink.status` | val | `val status: BankLinkStatus? = null,` | [44](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L44) |
+| `BankLinkObjects.BankLink.institutionName` | val | `val institutionName: String? = null,` | [45](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L45) |
+| `BankLinkObjects.BankLink.lastFour` | val | `val lastFour: String? = null,` | [46](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L46) |
+| `BankLinkObjects.BankLink.created` | val | `val created: Long? = null,` | [47](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L47) |
+| `BankLinkObjects.BankLink.updated` | val | `val updated: Long? = null,` | [48](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L48) |
+| `BankLinkObjects.BankLink.livemode` | val | `val livemode: Boolean? = null` | [49](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinkObjects.kt#L49) |
 
 </details>
 
@@ -862,16 +862,16 @@ Core SDK: networking for every Frame API resource, account events, Sonar fraud s
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `BankLinksAPI` | object | `object BankLinksAPI` | [22](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L22) |
-| `BankLinksAPI.createBankLink` | fun | `fun createBankLink( request: BankLinkRequests.CreateBankLinkRequest ): Pair<BankLinkObjects.BankLink?, NetworkingError?>` | [36](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L36) |
-| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?>` | [51](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L51) |
-| `BankLinksAPI.retrieve` | fun | `fun retrieve(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?> =` | [65](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L65) |
-| `BankLinksAPI.waitForPaymentMethod` | fun | `fun waitForPaymentMethod( bankLinkId: String, timeoutMs: Long = DEFAULT_POLL_TIMEOUT_MS, intervalMs: Long = DEFAULT_POLL_INTERVAL_MS ): Pair<BankLinkObjects.Ba…` | [82](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L82) |
-| `BankLinksAPI.createBankLink` | fun | `fun createBankLink( request: BankLinkRequests.CreateBankLinkRequest, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [114](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L114) |
-| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith( bankLinkId: String, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [130](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L130) |
-| `BankLinksAPI.DEFAULT_POLL_TIMEOUT_MS` | val | `val DEFAULT_POLL_TIMEOUT_MS: Long = 60_000L` | [142](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L142) |
-| `BankLinksAPI.DEFAULT_POLL_INTERVAL_MS` | val | `val DEFAULT_POLL_INTERVAL_MS: Long = 2_000L` | [145](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L145) |
-| `BankLinksAPI.PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE` | val | `val PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE: String =` | [150](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L150) |
+| `BankLinksAPI` | object | `object BankLinksAPI` | [17](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L17) |
+| `BankLinksAPI.createBankLink` | fun | `fun createBankLink( request: BankLinkRequests.CreateBankLinkRequest ): Pair<BankLinkObjects.BankLink?, NetworkingError?>` | [31](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L31) |
+| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?>` | [46](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L46) |
+| `BankLinksAPI.retrieve` | fun | `fun retrieve(bankLinkId: String): Pair<BankLinkObjects.BankLink?, NetworkingError?> =` | [60](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L60) |
+| `BankLinksAPI.waitForPaymentMethod` | fun | `fun waitForPaymentMethod( bankLinkId: String, timeoutMs: Long = DEFAULT_POLL_TIMEOUT_MS, intervalMs: Long = DEFAULT_POLL_INTERVAL_MS ): Pair<BankLinkObjects.Ba…` | [76](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L76) |
+| `BankLinksAPI.createBankLink` | fun | `fun createBankLink( request: BankLinkRequests.CreateBankLinkRequest, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [108](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L108) |
+| `BankLinksAPI.getBankLinkWith` | fun | `fun getBankLinkWith( bankLinkId: String, completionHandler: (BankLinkObjects.BankLink?, NetworkingError?) -> Unit )` | [124](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L124) |
+| `BankLinksAPI.DEFAULT_POLL_TIMEOUT_MS` | val | `val DEFAULT_POLL_TIMEOUT_MS: Long = 60_000L` | [136](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L136) |
+| `BankLinksAPI.DEFAULT_POLL_INTERVAL_MS` | val | `val DEFAULT_POLL_INTERVAL_MS: Long = 2_000L` | [139](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L139) |
+| `BankLinksAPI.PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE` | val | `val PAYMENT_METHOD_PENDING_TIMEOUT_MESSAGE: String =` | [144](FrameSDK/src/main/java/com/framepayments/framesdk/banklinks/BankLinksAPI.kt#L144) |
 
 </details>
 
@@ -3590,7 +3590,7 @@ Checkout and cart UI: Compose and XML views, theming, validation, Google Pay, sh
 
 </details>
 
-### `FrameSDK-Onboarding` — 252 public symbols
+### `FrameSDK-Onboarding` — 249 public symbols
 
 Onboarding product: the capability-driven identity/payment verification flow, its screens, and the onboarding-only APIs (3DS, IDV, phone OTP, geocompliance, Plaid, Persona).
 
@@ -3974,7 +3974,7 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 </details>
 
-#### com/framepayments/frameonboarding/quiltt (18)
+#### com/framepayments/frameonboarding/quiltt (15)
 
 <details><summary><code>QuilttConnectorOverlay.kt</code> — 1 symbols</summary>
 
@@ -3982,33 +3982,30 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `QuilttConnectorOverlay` | fun | `fun QuilttConnectorOverlay( session: QuilttSessionToLaunch, appLauncherUrl: String = QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL, onSuccess: (connectionId:…` | [27](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorOverlay.kt#L27) |
+| `QuilttConnectorOverlay` | fun | `fun QuilttConnectorOverlay( session: QuilttSessionToLaunch, appLauncherUrl: String = QuilttConnectorService.DEFAULT_APP_LAUNCHER_URL, onSuccess: (connectionId:…` | [29](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorOverlay.kt#L29) |
 
 </details>
 
-<details><summary><code>QuilttConnectorService.kt</code> — 17 symbols</summary>
+<details><summary><code>QuilttConnectorService.kt</code> — 14 symbols</summary>
 
 [`FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt`](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt)
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `QuilttConnectorResult` | sealed class | `sealed class QuilttConnectorResult` | [15](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L15) |
-| `QuilttConnectorResult.Success` | data class | `data class Success(` | [17](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L17) |
-| `QuilttConnectorResult.Success.paymentMethod` | val | `val paymentMethod: FrameObjects.PaymentMethod` | [19](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L19) |
-| `QuilttConnectorResult.Failure` | data class | `data class Failure(` | [23](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L23) |
-| `QuilttConnectorResult.Failure.error` | val | `val error: NetworkingError?,` | [25](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L25) |
-| `QuilttConnectorResult.Failure.message` | val | `val message: String? = null` | [27](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L27) |
-| `QuilttConnectorResult.Dismissed` | object | `object Dismissed : QuilttConnectorResult()` | [31](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L31) |
-| `QuilttConnectorResult.BankLinkingUnavailable` | object | `object BankLinkingUnavailable : QuilttConnectorResult()` | [36](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L36) |
+| `QuilttConnectorResult` | sealed class | `sealed class QuilttConnectorResult` | [13](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L13) |
+| `QuilttConnectorResult.Success` | data class | `data class Success(` | [20](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L20) |
+| `QuilttConnectorResult.Success.bankLink` | val | `val bankLink: BankLinkObjects.BankLink` | [22](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L22) |
+| `QuilttConnectorResult.Failure` | data class | `data class Failure(` | [26](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L26) |
+| `QuilttConnectorResult.Failure.error` | val | `val error: NetworkingError?,` | [28](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L28) |
+| `QuilttConnectorResult.Failure.message` | val | `val message: String? = null` | [30](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L30) |
+| `QuilttConnectorResult.Dismissed` | object | `object Dismissed : QuilttConnectorResult()` | [34](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L34) |
+| `QuilttConnectorResult.BankLinkingUnavailable` | object | `object BankLinkingUnavailable : QuilttConnectorResult()` | [39](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L39) |
 | `QuilttSessionToLaunch` | data class | `data class QuilttSessionToLaunch(` | [48](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L48) |
 | `QuilttSessionToLaunch.sessionToken` | val | `val sessionToken: String,` | [49](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L49) |
-| `QuilttSessionToLaunch.connectorId` | val | `val connectorId: String,` | [50](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L50) |
-| `QuilttSessionToLaunch.connectionId` | val | `val connectionId: String?,` | [51](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L51) |
-| `QuilttSessionToLaunch.reconnectBankLinkId` | val | `val reconnectBankLinkId: String?` | [52](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L52) |
-| `QuilttConnectorService` | class | `class QuilttConnectorService(` | [73](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L73) |
-| `QuilttConnectorService.accountId` | val | `val accountId: String,` | [74](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L74) |
-| `QuilttConnectorService.bankLinkId` | val | `val bankLinkId: String? = null` | [75](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L75) |
-| `DEFAULT_APP_LAUNCHER_URL` | val | `val DEFAULT_APP_LAUNCHER_URL: String =` | [217](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L217) |
+| `QuilttSessionToLaunch.connectorId` | val | `val connectorId: String` | [50](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L50) |
+| `QuilttConnectorService` | class | `class QuilttConnectorService(` | [69](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L69) |
+| `QuilttConnectorService.accountId` | val | `val accountId: String` | [70](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L70) |
+| `DEFAULT_APP_LAUNCHER_URL` | val | `val DEFAULT_APP_LAUNCHER_URL: String =` | [189](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/quiltt/QuilttConnectorService.kt#L189) |
 
 </details>
 
@@ -4169,7 +4166,7 @@ Onboarding product: the capability-driven identity/payment verification flow, it
 
 | Symbol | Kind | Declaration | Line |
 |--------|------|-------------|------|
-| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, onResult: ((FrameResult) -> Unit)? = null )` | [41](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L41) |
+| `FrameAddPayoutMethodView` | fun | `fun FrameAddPayoutMethodView( accountId: String, clientSecret: String, onResult: ((FrameResult) -> Unit)? = null )` | [42](FrameSDK-Onboarding/src/main/java/com/framepayments/frameonboarding/views/FrameAddPayoutMethodView.kt#L42) |
 
 </details>
 

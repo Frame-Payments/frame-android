@@ -339,6 +339,11 @@ internal data class OnboardingData(
 
     // Step 3: Payout Methods
     val selectedPayoutMethodId: String? = null,
+    /**
+     * Pending Quiltt bank-link id after Connector success. Continues the payout step without
+     * client elect (FRA-8602). Cleared when the customer picks another method.
+     */
+    val selectedBankLinkId: String? = null,
 
     // Personal information (collected in UserIdentificationView)
     val firstName: String? = null,

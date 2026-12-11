@@ -9,7 +9,7 @@ sealed class BankLinkEndpoints : FrameNetworkingEndpoints {
     object CreateBankLink : BankLinkEndpoints()
 
     /**
-     * `GET /v1/bank_links/{id}`: retrieves a bank link (poll until [BankLinkObjects.BankLink.paymentMethodId] is set).
+     * `GET /v1/bank_links/{id}`: retrieves a bank link (pending or verified).
      *
      * @property bankLinkId The bank-link identifier returned by create.
      */

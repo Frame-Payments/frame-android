@@ -8,6 +8,8 @@ package com.framepayments.framesdk
  *   `FramePayoutView` → Transfer id created with the payout session.
  *   `OnboardingContainerView` → the selected PaymentMethod id, or empty string if the flow
  *   completed without one.
+ *   `FrameAddPayoutMethodView` → PaymentMethod id (Plaid / manual) or pending bank-link id
+ *   (Quiltt; attach/elect run on the backend).
  * - [Cancelled] is emitted when the user dismisses the surface without completing.
  * - [Failed] is emitted for terminal errors that can't be retried in-flow.
  */

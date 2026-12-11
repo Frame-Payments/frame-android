@@ -123,17 +123,16 @@ internal fun AddPayoutMethodScreen(
         QuilttConnectorOverlay(
             session = session,
             onSuccess = { connectionId ->
-                val wasReconnect = !session.connectionId.isNullOrBlank()
                 viewModel.clearQuilttSessionToLaunch()
-                viewModel.handleQuilttSuccess(
-                    connectionId = connectionId,
-                    wasReconnect = wasReconnect,
-                    reconnectBankLinkId = session.reconnectBankLinkId
-                )
+                viewModel.handleQuilttSuccess(connectionId = connectionId)
             },
             onDismissed = {
                 viewModel.clearQuilttSessionToLaunch()
                 viewModel.onQuilttDismissed()
+            },
+            onError = { message ->
+                viewModel.clearQuilttSessionToLaunch()
+                viewModel.onQuilttConnectorError(message)
             }
         )
     }
@@ -175,7 +174,12 @@ internal fun AddPayoutMethodScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .border(1.dp, theme.colors.surfaceStroke, RoundedCornerShape(theme.radii.medium))
-                    .clickable { showManualForm = !showManualForm }
+                    .clickable {
+                        val opening = !showManualForm
+                        showManualForm = opening
+                        // Opening manual entry clears a pending Quiltt selection (stale short-circuit).
+                        if (opening) viewModel.clearPendingBankLinkSelection()
+                    }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

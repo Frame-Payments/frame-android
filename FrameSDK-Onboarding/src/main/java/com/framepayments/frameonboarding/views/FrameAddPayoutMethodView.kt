@@ -35,7 +35,8 @@ import com.framepayments.framesdk_ui.theme.FrameTheme
  *   (`pyt_sess_…`) minted by your server and handed to your app. Required. While this screen is
  *   presented every request authenticates with this token, scoping it to a single account.
  * @param onResult Called with a [FrameResult] when the screen finishes or is cancelled. When
- *   null, system Back is left to the host.
+ *   null, system Back is left to the host. [FrameResult.Completed.id] is a payment-method id
+ *   (Plaid / manual) or a pending bank-link id (Quiltt).
  */
 @Composable
 fun FrameAddPayoutMethodView(
@@ -75,8 +76,8 @@ fun FrameAddPayoutMethodView(
         }
     }
 
-    LaunchedEffect(onboardingData.selectedPayoutMethodId) {
-        val id = onboardingData.selectedPayoutMethodId
+    LaunchedEffect(onboardingData.selectedPayoutMethodId, onboardingData.selectedBankLinkId) {
+        val id = onboardingData.selectedPayoutMethodId ?: onboardingData.selectedBankLinkId
         if (id != null && !didFinish) {
             didFinish = true
             onResult?.invoke(FrameResult.Completed(id))

@@ -402,27 +402,26 @@ class ContentViewModel : ViewModel() {
         _quilttSessionToLaunch.value = null
     }
 
-    fun handleQuilttSuccess(
-        connectionId: String?,
-        wasReconnect: Boolean,
-        reconnectBankLinkId: String?
-    ) {
+    fun handleQuilttSuccess(connectionId: String?) {
         val accountId = _accountId.value.takeIf { it.isNotBlank() } ?: return
         _quilttSessionToLaunch.value = null
         viewModelScope.launch {
-            val service = QuilttConnectorService(accountId, reconnectBankLinkId)
+            val service = QuilttConnectorService(accountId)
             _quilttService.value = service
-            service.handleConnectorSuccess(connectionId, wasReconnect, reconnectBankLinkId)
+            service.handleConnectorSuccess(connectionId)
             when (val outcome = service.result.value) {
                 is QuilttConnectorResult.Success -> {
-                    val pm = outcome.paymentMethod
-                    val mask = pm.ach?.lastFour?.let { "••$it" }.orEmpty()
+                    val link = outcome.bankLink
+                    val mask = link.lastFour?.let { "••$it" }.orEmpty()
                     _demoAlert.value = DemoAlertMessage(
                         title = "Bank account connected",
                         body = buildString {
-                            append("Payment method saved via Quiltt.\n\n")
-                            append("ID: ${pm.id}")
+                            append("Pending bank link created via Quiltt (no client poll/elect).\n\n")
+                            append("Bank link ID: ${link.id}")
+                            link.paymentMethodId?.let { append("\nPayment method: $it") }
                             if (mask.isNotEmpty()) append("\nAccount: $mask")
+                            link.institutionName?.let { append("\nBank: $it") }
+                            append("\nStatus: ${link.status}")
                         }
                     )
                     _isConnectingBank.value = false
@@ -451,6 +450,18 @@ class ContentViewModel : ViewModel() {
         _quilttService.value?.onDismissed()
         _quilttService.value = null
         _isConnectingBank.value = false
+    }
+
+    fun onQuilttConnectorError(message: String? = null) {
+        _quilttSessionToLaunch.value = null
+        _quilttService.value?.onConnectorError(message)
+        _quilttService.value = null
+        _isConnectingBank.value = false
+        _demoAlert.value = DemoAlertMessage(
+            title = "Bank link failed",
+            body = message?.takeIf { it.isNotBlank() }
+                ?: "Unable to connect bank account. Please try again."
+        )
     }
 
     fun handlePlaidSuccess(

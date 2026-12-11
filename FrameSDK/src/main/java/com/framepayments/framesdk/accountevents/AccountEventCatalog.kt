@@ -161,7 +161,7 @@ object AccountEventDetail {
     const val BILLING_ADDRESS_ONLY_VERIFICATION_PATH = "address-only verification path"
     const val PAYOUT_METHOD_SET_AS_PRIMARY = "set as primary"
     const val PAYOUT_METHOD_MANUAL_ACH_PATH = "manual/ACH path"
-    const val PAYOUT_METHOD_ADD_STARTED_MANUAL_OR_PLAID = "manual or plaid"
+    const val PAYOUT_METHOD_ADD_STARTED_MANUAL_OR_PLAID = "manual, quiltt, or plaid"
     const val ONBOARDING_BLOCKED_NOTHING_ACTIONABLE = "capability outstanding, nothing actionable"
     const val STEP_UP_ALREADY_VERIFIED_SHORT_CIRCUIT = "pre-check short-circuit, Persona never launched"
     const val STEP_UP_CANCELLED_BY_USER = "user closed the verification UI"

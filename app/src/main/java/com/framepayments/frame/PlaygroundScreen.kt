@@ -176,16 +176,14 @@ fun PlaygroundScreen(
         QuilttConnectorOverlay(
             session = session,
             onSuccess = { connectionId ->
-                val wasReconnect = !session.connectionId.isNullOrBlank()
                 viewModel.clearQuilttSessionToLaunch()
-                viewModel.handleQuilttSuccess(
-                    connectionId = connectionId,
-                    wasReconnect = wasReconnect,
-                    reconnectBankLinkId = session.reconnectBankLinkId
-                )
+                viewModel.handleQuilttSuccess(connectionId = connectionId)
             },
             onDismissed = {
                 viewModel.onQuilttDismissed()
+            },
+            onError = { message ->
+                viewModel.onQuilttConnectorError(message)
             }
         )
     }

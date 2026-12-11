@@ -86,8 +86,12 @@ fun FrameSelectPayoutMethodView(
         viewModel.clearUserErrorMessage()
     }
 
-    LaunchedEffect(showAddPayout, onboardingData.selectedPayoutMethodId) {
-        val id = onboardingData.selectedPayoutMethodId
+    LaunchedEffect(
+        showAddPayout,
+        onboardingData.selectedPayoutMethodId,
+        onboardingData.selectedBankLinkId
+    ) {
+        val id = onboardingData.selectedPayoutMethodId ?: onboardingData.selectedBankLinkId
         if (showAddPayout && id != null && id != selectedIdWhenAddOpened) {
             showAddPayout = false
         }
@@ -121,7 +125,8 @@ fun FrameSelectPayoutMethodView(
             } else {
                 SelectPayoutMethodScreen(
                     savedMethods = savedPayoutMethods,
-                    selectedId = onboardingData.selectedPayoutMethodId,
+                    selectedId = onboardingData.selectedPayoutMethodId
+                        ?: onboardingData.selectedBankLinkId,
                     primaryId = primaryPayoutMethodId,
                     isLoading = isPerformingAction,
                     // Selecting only selects — the flow completes on Continue, so the applicant
@@ -129,6 +134,8 @@ fun FrameSelectPayoutMethodView(
                     onSelect = { id -> viewModel.onPayoutMethodSelected(id) },
                     onAddPayout = {
                         selectedIdWhenAddOpened = onboardingData.selectedPayoutMethodId
+                            ?: onboardingData.selectedBankLinkId
+                        viewModel.clearPendingBankLinkSelection()
                         showAddPayout = true
                     },
                     onBack = { finish(FrameResult.Cancelled) },
