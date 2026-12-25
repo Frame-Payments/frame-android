@@ -18,9 +18,8 @@ import java.util.UUID
 object TransfersV2API {
 
     /**
-     * Attaches Sonar on a payment-method create. The account is [accountId], or
-     * [FrameNetworking.accountId] when that is unset. Establishes the session rather than reading the cache, since a
-     * stored but stale session no longer backs a payment.
+     * Attaches Sonar when available. The account is [accountId], or [FrameNetworking.accountId]
+     * when that is unset. The server decides whether a payment can proceed without Sonar.
      */
     private suspend fun withSonarSession(
         request: TransferV2Requests.CreateTransferRequest,
@@ -31,8 +30,7 @@ object TransfersV2API {
             || request.source?.paymentMethod != null
         if (!hasPaymentSource || resolved.isNullOrEmpty()) return request
 
-        val manager = FrameNetworking.awaitSonarSessionManager()
-            ?: error("Sonar session unavailable")
+        val manager = FrameNetworking.awaitSonarSessionManager() ?: return request
         return request.copy(sonarSessionId = manager.ensureSession(resolved))
     }
 
@@ -49,8 +47,8 @@ object TransfersV2API {
     /**
      * Creates a V2 transfer. Requires an `Idempotency-Key` (generated when [idempotencyKey] is null or blank).
      *
-     * A payment-method create fails with [NetworkingError.UnknownError] when the Sonar session
-     * cannot attach. Payouts (no payment source) still create without a session.
+     * A payment-method create still submits when the Sonar session cannot attach.
+     * The server applies its rules for missing device evidence.
      *
      * @param request The request payload describing the transfer to create.
      * @param idempotencyKey Optional idempotency key; a UUID is generated when null or blank.
@@ -69,8 +67,7 @@ object TransfersV2API {
      *
      * The session must have been minted with a locked amount. The server stamps that amount,
      * authorization mode, and checkout session id; the client still sends `Idempotency-Key`.
-     * Payment-method creates fail closed when the Sonar session cannot attach, same as the
-     * secret-key overload.
+     * The server applies its rules for missing device evidence when Sonar is unavailable.
      *
      * @param checkoutClientSecret The `chk_sess_…` token. An empty token returns `(null, null)`.
      * @param accountId Account for the Sonar session when [FrameNetworking.accountId] is unset.
@@ -121,7 +118,7 @@ object TransfersV2API {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            return Pair(null, NetworkingError.UnknownError)
+            request
         }
         val (data, error) = FrameNetworking.performDataTaskWithRequest(endpoint, attached, auth)
         return Pair(data?.let { FrameNetworking.parseResponse<TransferV2>(data) }, error)

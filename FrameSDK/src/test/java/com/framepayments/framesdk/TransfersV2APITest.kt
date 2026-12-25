@@ -78,16 +78,28 @@ class TransfersV2APITest {
     }
 
     @Test
-    fun testCreateTransferFailsWhenSonarSessionCannotAttach() = runBlocking {
+    fun testCheckoutSubmitsPaymentWhenSonarIsUnavailable() = runBlocking {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(201)
+                .setBody("""{"id":"tr_v2_outage","status":"pending","type":"payment"}""")
+        )
+
         val (result, error) = TransfersV2API.createTransfer(
             makeCreateRequest(),
-            idempotencyKey = "key-1",
+            checkoutClientSecret = "chk_sess_live",
+            idempotencyKey = "outage-payment",
             accountId = "acc_123",
         )
 
-        assertNull(result)
-        assertEquals(NetworkingError.UnknownError, error)
-        assertEquals(0, mockWebServer.requestCount)
+        assertEquals("tr_v2_outage", result?.id)
+        assertNull(error)
+        val recorded = mockWebServer.takeRequest()
+        assertEquals("POST", recorded.method)
+        assertEquals("/v2/transfers", recorded.path)
+        assertEquals("Bearer chk_sess_live", recorded.getHeader("Authorization"))
+        assertEquals("outage-payment", recorded.getHeader("Idempotency-Key"))
+        assertFalse(recorded.body.readUtf8().contains("sonar_session_id"))
     }
 
     @Test
